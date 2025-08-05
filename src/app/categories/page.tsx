@@ -1,3 +1,5 @@
+// app/(main)/categories/page.tsx
+
 import rawCategories from "@/data/categories.json";
 import Link from "next/link";
 import type { Category } from "@/types";

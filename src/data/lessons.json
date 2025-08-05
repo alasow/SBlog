@@ -5,7 +5,8 @@
     "slug": "algebra-basics",
     "category_id": "math",
     "content": "Algebra is a branch of mathematics dealing with symbols and the rules for manipulating those symbols.",
-    "order": 1
+    "order": 1,
+    "group": "Basics"
   },
   {
     "id": "variables",
@@ -13,14 +14,54 @@
     "slug": "variables-and-expressions",
     "category_id": "math",
     "content": "Variables represent unknown values in mathematical expressions.",
-    "order": 2
+    "order": 2,
+     "group": "Basics"
   },
+  
   {
     "id": "intro-to-programming",
     "title": "What is Programming?",
     "slug": "what-is-programming",
     "category_id": "programming",
     "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
-    "order": 1
+    "order": 1,
+    "group": "Initial"
+  }
+,
+  {
+    "id": "control-structures",
+    "title": "Control Structures",
+    "slug": "control-structures",
+    "category_id": "math",
+    "content": "Control structures like if-else allow conditional execution of code blocks.",
+    "order": 3,
+    "group": "Intermediate"
+  },
+  {
+    "id": "loops",
+    "title": "Loops in Algebra",
+    "slug": "loops-in-algebra",
+    "category_id": "math",
+    "content": "Loops help repeat a process multiple times, useful in iterative math problems.",
+    "order": 4,
+    "group": "Intermediate"
+  },
+  {
+    "id": "functions",
+    "title": "Functions and Graphs",
+    "slug": "functions-and-graphs",
+    "category_id": "math",
+    "content": "Functions map inputs to outputs and are visualized using graphs.",
+    "order": 5,
+    "group": "Advanced"
+  },
+  {
+    "id": "equations-solving",
+    "title": "Solving Equations",
+    "slug": "solving-equations",
+    "category_id": "math",
+    "content": "Learn various strategies to solve linear and quadratic equations.",
+    "order": 6,
+    "group": "Problem Solving"
   }
 ]

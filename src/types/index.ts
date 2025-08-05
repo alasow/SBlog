@@ -12,4 +12,5 @@ export type Lesson = {
   category_id: string;
   content: string;
   order?: number;
+  group?: string;
 };

@@ -15,9 +15,10 @@ export function getAllLessons() {
     const filePath = path.join(lessonsDirectory, filename);
     const fileContent = fs.readFileSync(filePath, "utf-8");
     const { data } = matter(fileContent);
+
     return {
-      ...data,
       slug: data.slug || filename.replace(/\.mdx$/, ""),
+      title: data.title || "Untitled Lesson", // ✅ Add this line
     };
   });
 }
