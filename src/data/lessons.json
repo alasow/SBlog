@@ -1,0 +1,26 @@
+[
+  {
+    "id": "algebra-basics",
+    "title": "Algebra Basics",
+    "slug": "algebra-basics",
+    "category_id": "math",
+    "content": "Algebra is a branch of mathematics dealing with symbols and the rules for manipulating those symbols.",
+    "order": 1
+  },
+  {
+    "id": "variables",
+    "title": "Variables and Expressions",
+    "slug": "variables-and-expressions",
+    "category_id": "math",
+    "content": "Variables represent unknown values in mathematical expressions.",
+    "order": 2
+  },
+  {
+    "id": "intro-to-programming",
+    "title": "What is Programming?",
+    "slug": "what-is-programming",
+    "category_id": "programming",
+    "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
+    "order": 1
+  }
+]
