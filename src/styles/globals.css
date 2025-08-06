@@ -1,2 +1,23 @@
 /* @import "prism-themes/themes/prism-dracula.css"; */
 @import "highlight.js/styles/github.css";
+/* globals.css */
+.prose blockquote p {
+  padding-left: 1rem;
+  border-left: 4px solid #3b82f6;
+  background-color: #f0f9ff;
+  font-style: normal;
+}
+
+pre {
+  background-color: black !important;
+  color: white !important;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-family: monospace;
+}
+code {
+  background: transparent !important;
+  color: inherit !important;
+}
+

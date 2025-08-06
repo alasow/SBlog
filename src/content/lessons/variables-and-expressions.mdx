@@ -1,11 +1,8 @@
----
-title: Variables and Expressions
-description: Learn about variables and expressions in programming, including data types and operations.
----
+import { CodeBlock } from "@/components/CodeBlock";
 
 # Variables and Expressions
 
-In programming, **variables** are named storage locations in memory. They hold data values that your program can manipulate. An **expression** combines variables, values, and operators to produce a new value.
+In programming, **variables** are named storage locations in memory. They hold data values that your program can manipulate.
 
 ---
 
@@ -15,7 +12,13 @@ Variables are declared and assigned using syntax specific to each programming la
 
 ### Example in JavaScript:
 
-```js
-let username = "Alice";
+> **💡 Tip:** You can reuse variables in multiple expressions.  
+> **⚠️ Warning:** Avoid reassigning `const` variables.
+
+<CodeBlock>
+{`let username = "Alice";
 const age = 25;
-var isStudent = true;
+var isStudent = true;`}
+</CodeBlock>
+
+You can also use \`const\`, \`let\`, and \`var\` depending on your use case.

@@ -1,9 +1,9 @@
+// src/components/Sidebar.tsx
 "use client";
-import { useState } from "react";
 import Link from "next/link";
 import categories from "@/data/categories.json";
-import lessons from "@/data/lessons.json";
 import lessonsJson from "@/data/lessons.json";
+
 type Lesson = {
   id: string;
   title: string;
@@ -12,15 +12,17 @@ type Lesson = {
   group: string;
 };
 
-export default function Sidebar() {
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-const lessons = lessonsJson as unknown as Lesson[];
-  // Filter lessons for selected category
+type SidebarProps = {
+  selectedCategory: string | null;
+};
+
+export default function Sidebar({ selectedCategory }: SidebarProps) {
+  const lessons = lessonsJson as Lesson[];
+
   const filteredLessons = selectedCategory
-    ? (lessons as Lesson[]).filter((l) => l.category_id === selectedCategory)
+    ? lessons.filter((l) => l.category_id === selectedCategory)
     : [];
 
-  // Group lessons by 'group' field
   const groupedLessons = filteredLessons.reduce<Record<string, Lesson[]>>(
     (acc, lesson) => {
       if (!acc[lesson.group]) acc[lesson.group] = [];
@@ -31,24 +33,8 @@ const lessons = lessonsJson as unknown as Lesson[];
   );
 
   return (
-    <aside className="w-64 p-4 border-r h-screen overflow-y-auto bg-white">
-      <h2 className="text-xl font-semibold mb-2">Categories</h2>
-      <ul className="mb-6">
-        {categories.map((cat) => (
-          <li key={cat.id}>
-            <button
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`text-left w-full hover:underline text-blue-600 ${
-                selectedCategory === cat.id ? "font-bold" : ""
-              }`}
-            >
-              {cat.name}
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      {selectedCategory && (
+    <div className="w-full">
+      {selectedCategory ? (
         <>
           <h3 className="text-lg font-semibold mb-2">Lessons</h3>
           {Object.entries(groupedLessons).map(([groupName, lessons]) => (
@@ -68,9 +54,13 @@ const lessons = lessonsJson as unknown as Lesson[];
               </ul>
             </div>
           ))}
-          {filteredLessons.length === 0 && <p>No lessons in this category.</p>}
+          {filteredLessons.length === 0 && (
+            <p>No lessons in this category.</p>
+          )}
         </>
+      ) : (
+        <p className="text-gray-500">Select a category to view lessons.</p>
       )}
-    </aside>
+    </div>
   );
 }
