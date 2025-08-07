@@ -34,7 +34,7 @@ export default function LayoutClientWrapper({
         <div className="fixed inset-0 z-40 flex">
           {/* Overlay */}
           <div
-            className="fixed inset-0 bg-black bg-opacity-40"
+            className="fixed inset-0 bg-black bg-opacity-10"
             onClick={() => setMobileMenuOpen(false)}
           ></div>
 
