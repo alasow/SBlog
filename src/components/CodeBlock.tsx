@@ -1,22 +1,8 @@
-"use client";
-
-import React from "react";
-
-export const CodeBlock = ({ children }: { children: string }) => {
+// components/CodeBlock.tsx
+export function CodeBlock({ code }: { code: string }) {
   return (
-    <div
-      style={{
-        backgroundColor: "#000",
-        color: "#fff",
-        padding: "1rem",
-        borderRadius: "8px",
-        fontFamily: "monospace",
-        whiteSpace: "pre-wrap",
-      }}
-    >
-      <pre>
-        <code>{children}</code>
-      </pre>
-    </div>
+    <pre style={{ background: "#282c34", color: "#fff", padding: "15px", borderRadius: "6px", overflowX: "auto" }}>
+      <code>{code}</code>
+    </pre>
   );
-};
+}
