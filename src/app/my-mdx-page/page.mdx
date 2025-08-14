@@ -4,12 +4,23 @@ import { Quote } from "@/components/Quote";
 import { CodeBlock } from "@/components/CodeBlock";
 import { Quiz } from "@/components/Quiz";
 import InteractiveCircle from "@/components/InteractiveCircle";
-
+import { Paragraph } from "@/components/Paragraph";
 
 # Learning Topic: React Basics
 
 ## Introduction
+ <Paragraph>
+        From a programming point of view, a type casting refers to converting
+        an object of one type into another. Here, we shall learn about type
+        casting in Python Programming.
+      </Paragraph>
 
+      <Paragraph>
+        Type casting is useful when you want to perform operations on
+        different data types or when a function requires a specific type of
+        input. Python provides several built-in functions to help with type
+        conversion.
+      </Paragraph>
 <Tip>Remember to always use keys when rendering lists in React.</Tip>
 
 <Note>This topic assumes you know basic JavaScript.</Note>
@@ -22,7 +33,11 @@ import InteractiveCircle from "@/components/InteractiveCircle";
 
 <InteractiveCircle />
 
-<CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
+<CodeBlock code={`function Hello() {\n  return <h1>Hello variable</h1>;\n}`} />
+<CodeBlock code={`counter = 100 # Creates an integer variable;\nmiles   = 1000.0       # Creates a floating point variable;\nname    = "Zara Ali"   # Creates a string variable `} />
+
+
+
 
 <Quiz
   questions={[

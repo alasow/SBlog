@@ -1,7 +1,8 @@
 // src/components/Sidebar.tsx
 "use client";
+
 import Link from "next/link";
-import categories from "@/data/categories.json";
+import { usePathname } from "next/navigation";
 import lessonsJson from "@/data/lessons.json";
 
 type Lesson = {
@@ -17,6 +18,11 @@ type SidebarProps = {
 };
 
 export default function Sidebar({ selectedCategory }: SidebarProps) {
+  const pathname = usePathname();
+  const currentSlug = pathname.startsWith("/lessons/")
+    ? pathname.replace("/lessons/", "")
+    : null;
+
   const lessons = lessonsJson as Lesson[];
 
   const filteredLessons = selectedCategory
@@ -41,16 +47,25 @@ export default function Sidebar({ selectedCategory }: SidebarProps) {
             <div key={groupName} className="mb-4">
               <h4 className="font-semibold">{groupName}:</h4>
               <ul className="ml-4 space-y-1">
-                {lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <Link
-                      href={`/lessons/${lesson.slug}`}
-                      className="text-gray-700 hover:underline"
-                    >
-                      {lesson.title}
-                    </Link>
-                  </li>
-                ))}
+                {lessons.map((lesson) => {
+                  const isActive = lesson.slug === currentSlug;
+
+                  return (
+                    <li key={lesson.id}>
+         <Link
+  href={`/lessons/${lesson.slug}`}
+  className={`flex items-center justify-between px-2 py-1 rounded-md transition-all ${
+    isActive
+      ? "bg-green-200/60 border-l-4 border-green-500 font-semibold text-green-900 shadow-sm"
+      : "hover:bg-gray-100 text-gray-800"
+  }`}
+>
+  <span>{lesson.title}</span>
+  {isActive && <span className="text-green-600 font-bold">→</span>}
+</Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

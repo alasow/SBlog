@@ -35,11 +35,11 @@ export default function CirclePracticeWithModal() {
   const area = piValue * radiusNum * radiusNum;
   const diameter = radiusNum * 2;
 
-  function onRadiusChange(value) {
+  function onRadiusChange(value: string) {
     setLastChanged("radius");
     setRadius(value);
   }
-  function onCircumferenceChange(value) {
+  function onCircumferenceChange(value: string) {
     setLastChanged("circumference");
     setCircumference(value);
   }
@@ -169,56 +169,104 @@ export default function CirclePracticeWithModal() {
             </svg>
 
             {/* Inputs */}
-            <div style={{ maxWidth: 400, margin: "20px auto", textAlign: "left" }}>
-              <label>
-                Radius (r) [{unit}]:
+            <div style={{ maxWidth: 400, margin: "20px auto" }}>
+              {/* Radius Input */}
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  htmlFor="radius"
+                  style={{ display: "block", marginBottom: 4, fontWeight: "bold" }}
+                >
+                  Radius (r) [{unit}]:
+                </label>
                 <input
+                  id="radius"
                   type="number"
                   value={radius}
                   min={0.01}
                   step="any"
                   onChange={(e) => onRadiusChange(e.target.value)}
-                  style={{ width: "100%", padding: "6px", marginTop: "4px" }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    border: "1px solid #ccc",
+                    borderRadius: 4,
+                  }}
                 />
-              </label>
+              </div>
 
-              <label>
-                Circumference (C) [{unit}]:
+              {/* Circumference Input */}
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  htmlFor="circumference"
+                  style={{ display: "block", marginBottom: 4, fontWeight: "bold" }}
+                >
+                  Circumference (C) [{unit}]:
+                </label>
                 <input
+                  id="circumference"
                   type="number"
                   value={circumference}
                   min={0.01}
                   step="any"
                   onChange={(e) => onCircumferenceChange(e.target.value)}
-                  style={{ width: "100%", padding: "6px", marginTop: "4px" }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    border: "1px solid #ccc",
+                    borderRadius: 4,
+                  }}
                 />
-              </label>
+              </div>
 
-              <label>
-                Select π (Pi) value:
+              {/* Pi Selection */}
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  htmlFor="piValue"
+                  style={{ display: "block", marginBottom: 4, fontWeight: "bold" }}
+                >
+                  Select π (Pi) value:
+                </label>
                 <select
+                  id="piValue"
                   value={piValue}
                   onChange={(e) => setPiValue(Number(e.target.value))}
-                  style={{ marginLeft: 8, marginTop: 4 }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    border: "1px solid #ccc",
+                    borderRadius: 4,
+                  }}
                 >
                   <option value={3.14}>3.14 (Approximate)</option>
                   <option value={3.1416}>3.1416 (Common)</option>
                   <option value={Math.PI}>Math.PI (Full)</option>
                 </select>
-              </label>
+              </div>
 
-              <label>
-                Select radius unit:
+              {/* Unit Selection */}
+              <div style={{ marginBottom: 16 }}>
+                <label
+                  htmlFor="unit"
+                  style={{ display: "block", marginBottom: 4, fontWeight: "bold" }}
+                >
+                  Select radius unit:
+                </label>
                 <select
+                  id="unit"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
-                  style={{ marginLeft: 8, marginTop: 4 }}
+                  style={{
+                    width: "100%",
+                    padding: "8px",
+                    border: "1px solid #ccc",
+                    borderRadius: 4,
+                  }}
                 >
                   <option value="px">Pixels (px)</option>
                   <option value="cm">Centimeters (cm)</option>
                   <option value="m">Meters (m)</option>
                 </select>
-              </label>
+              </div>
             </div>
 
             {/* Close Button */}

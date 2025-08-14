@@ -57,10 +57,12 @@ export default function LayoutClientWrapper({
       {/* Main Layout */}
       <div className="px-4 md:px-12 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-[19rem_1fr_0.25fr] max-w-[100vw] py-6 gap-4">
-          {/* Sidebar - Desktop */}
-          <aside className="hidden md:block bg-white shadow-lg border border-gray-300 rounded-r-md h-fit p-4">
-            <Sidebar selectedCategory={selectedCategory} />
-          </aside>
+       {/* Sidebar - Desktop */}
+<aside className="hidden md:block">
+  <div className="sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto bg-white shadow-lg border border-gray-300 rounded-r-md p-4">
+    <Sidebar selectedCategory={selectedCategory} />
+  </div>
+</aside>
 
           {/* Main Content */}
           <main className="bg-white shadow-lg border border-gray-300 rounded-md min-h-[70vh] p-6 mx-4 md:mx-8">
