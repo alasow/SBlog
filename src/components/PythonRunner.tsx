@@ -54,18 +54,33 @@ sys.stderr = sys.stdout
     }
   }
 
+  // Open the current code in an online Python compiler
+  function openOnlineCompiler() {
+    const url = `https://www.online-python.com/?code=${encodeURIComponent(codeText)}`;
+    window.open(url, "_blank");
+  }
+
   return (
     <div className="my-4 border rounded overflow-hidden shadow-sm relative bg-gray-900">
       {/* Header */}
       <div className="flex justify-between items-center bg-gray-800 text-white px-3 py-2">
         <span className="font-semibold">Python</span>
-        <button
-          onClick={runCode}
-          disabled={loading || running}
-          className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 disabled:opacity-50"
-        >
-          {loading ? "Loading..." : running ? "Running..." : "Run ▶"}
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={runCode}
+            disabled={loading || running}
+            className="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 disabled:opacity-50"
+          >
+            {loading ? "Loading..." : running ? "Running..." : "Run ▶"}
+          </button>
+          <button
+            onClick={openOnlineCompiler}
+            className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+            title="Open in Online Compiler"
+          >
+            🌐 Open Online
+          </button>
+        </div>
       </div>
 
       {/* Code textarea */}
@@ -75,7 +90,7 @@ sys.stderr = sys.stdout
         className="bg-transparent text-gray-100 p-4 w-full h-56 font-mono text-sm resize-none outline-none"
       />
 
-      {/* Output panel (always visible) */}
+      {/* Output panel */}
       <div className="bg-white text-black p-3 font-mono text-sm whitespace-pre-wrap border-t border-gray-300 relative rounded-b min-h-[100px]">
         <div className="flex justify-end mb-2">
           <button
