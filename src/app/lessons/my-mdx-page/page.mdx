@@ -5,17 +5,18 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { Quiz } from "@/components/Quiz";
 import InteractiveCircle from "@/components/InteractiveCircle";
 import { PythonRunner } from "@/components/PythonRunner";
-
+import CodeEditor from "@/components/CodeEditor"
 
 # Learning Topic: React Basics
 
 ## Introduction
+
+<CodeEditor initialCode={`print("Hello Sarmad Blog!")`} />
 <PythonRunner
   code={`for i in range(5):
     print("Hello, World!", i)`}
 />
 <Tip>Remember to always use keys when rendering lists in React.</Tip>
-
 <Note>This topic assumes you know basic JavaScript.</Note>
 
 <Quote translation="Habka ugu wanaagsan ee lagu barto React waa in la dhiso mashaariic. — Qof Aqoonyahan ah">
