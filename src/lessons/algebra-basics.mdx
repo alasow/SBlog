@@ -1,0 +1,42 @@
+import { Tip } from "@/components/Tip";
+import { Note } from "@/components/Note";
+import { Quote } from "@/components/Quote";
+import { CodeBlock } from "@/components/CodeBlock";
+import { Quiz } from "@/components/Quiz";
+import InteractiveCircle from "@/components/InteractiveCircle";
+import { PythonRunner } from "@/components/PythonRunner";
+import CodeEditor from "@/components/CodeEditor"
+
+# Learning Topic: React Basics
+
+## Introduction
+
+<CodeEditor initialCode={`print("Hello Sarmad Blog!")`} />
+<PythonRunner
+  code={`for i in range(5):
+    print("Hello, World!", i)`}
+/>
+<Tip>Remember to always use keys when rendering lists in React.</Tip>
+<Note>This topic assumes you know basic JavaScript.</Note>
+
+<Quote translation="Habka ugu wanaagsan ee lagu barto React waa in la dhiso mashaariic. — Qof Aqoonyahan ah">
+  "The best way to learn React is by building projects." — Someone Wise
+    "The best way to learn React is by building projects." — Someone Wise
+</Quote>
+# Circle Practice
+
+<InteractiveCircle />
+
+<CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
+
+
+<CodeBlock code={`counter = 100          #Creates an integer variable;\nmiles   = 1000.0       # Creates a floating point variable;\nname    = "Zara Ali"   # Creates a string variable `} />
+<Quiz
+  questions={[
+    {
+      question: "What is the correct way to define a React component?",
+      options: ["function Component() {}", "class Component {}", "Both", "None"],
+      answerIndex: 2,
+    },
+  ]}
+/>

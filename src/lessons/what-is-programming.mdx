@@ -1,0 +1,51 @@
+import Para from '@/components/Para';
+import  Heading  from "@/components/heading";
+import  OscillatingLantern  from "@/components/OscillatingLantern";
+import { Tip } from "@/components/Tip";
+import { Note } from "@/components/Note";
+import { CodeBlock } from "@/components/CodeBlock";
+import { PythonRunner } from "@/components/PythonRunner";
+
+<Heading level={3}>Python Tutorial</Heading>
+<Para
+  translations={{
+    somali: "Hada, Python waa mid ka mid ah luqadaha barnaamijyada(Programming Languages) kuwa ugu caansan. In kasta oo ay tahay luqad ujeedo-guud oo barnaamijyo badan lagu sameen karo, haddana waxaa loo adeegsadaa dhinacyo kala duwan oo barnaamijyo ah ah sida Barashada Mashiinnada, Sirdoonka Artificial, horumarinta shabakadda internet, iyo in ka badan.",
+    arabic: "هذا هو النص الأصلي للفقرة يشرح المفهوم بوضوح.",
+    amharic: "ይህ የመጀመሪያ ንባብ ጽሑፍ ግልጽ ማብራሪያ ነው።"
+  }}
+>
+  Today, Python is one of the most popular programming languages. Although it is a general-purpose language, it is used in various areas of applications such as Machine Learning, Artificial Intelligence, web development, IoT, and more.
+</Para>
+<OscillatingLantern>
+</OscillatingLantern>
+
+<Para
+  translations={{
+    somali: "",
+    arabic: "",
+    amharic: "ይህ የመጀመሪያ ንባብ ጽሑፍ ግልጽ ማብራሪያ ነው።"
+  }}
+>
+    This Python tutorial has been written for the beginners to help them understand the basic to advanced concepts of Python Programming Language. After completing this tutorial, you will find yourself at a great level of expertise in Python, from where you can take yourself to the next levels to become a world class Software Engineer.
+</Para>
+
+
+<Note>This Python tutorial is based on the latest Python 3.13 version..</Note>
+
+<Heading level={3}>What is Python?</Heading>
+
+<Para
+  translations={{
+    somali: "",
+    arabic: "",
+    amharic: "ይህ የመጀመሪያ ንባብ ጽሑፍ ግልጽ ማብራሪያ ነው።"
+  }}
+>
+  Python is a very popular general-purpose interpreted, interactive, object-oriented, and high-level programming language. Python is dynamically-typed and garbage-collected programming language. It was created by Guido van Rossum during 1985- 1990. Like Perl, Python source code is also available under the GNU General Public License (GPL).
+</Para>
+<CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
+
+<PythonRunner
+  code={`for i in range(5):
+    print("Hello, World!", i)`}
+/>

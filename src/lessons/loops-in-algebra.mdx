@@ -1,0 +1,34 @@
+import { Tip } from "@/components/Tip";
+import { Note } from "@/components/Note";
+import { Quote } from "@/components/Quote";
+import { CodeBlock } from "@/components/CodeBlock";
+import { Quiz } from "@/components/Quiz";
+import InteractiveCircle from "@/components/InteractiveCircle";
+
+# Learning Topic: React Basics
+
+## Introduction
+
+<Tip>Remember to always use keys when rendering lists in React.</Tip>
+
+<Note>This topic assumes you know basic JavaScript.</Note>
+
+<Quote translation="Habka ugu wanaagsan ee lagu barto React waa in la dhiso mashaariic. — Qof Aqoonyahan ah">
+  "The best way to learn React is by building projects." — Someone Wise
+</Quote>
+
+# Circle Practice
+
+<InteractiveCircle />
+
+<CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
+
+<Quiz
+  questions={[
+    {
+      question: "What is the correct way to define a React component?",
+      options: ["function Component() {}", "class Component {}", "Both", "None"],
+      answerIndex: 2,
+    },
+  ]}
+/>

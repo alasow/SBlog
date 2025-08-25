@@ -10,5 +10,11 @@
     "name": "Programming",
     "slug": "programming",
     "description": "Learn programming concepts in depth."
+  },
+    {
+    "id": "Python",
+    "name": "Python_Introduction",
+    "slug": "programming",
+    "description": "Learn python programming concepts in depth."
   }
 ]
