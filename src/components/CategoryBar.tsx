@@ -1,19 +1,26 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import categories from "@/data/categories.json";
-import type { Category } from "@/types";
 
 interface CategoryBarProps {
+  selectedCategory?: string | null; // optional prop from LayoutClientWrapper
   onSelect?: (categoryId: string | null) => void;
 }
 
-export default function CategoryBar({ onSelect }: CategoryBarProps) {
+export default function CategoryBar({ selectedCategory, onSelect }: CategoryBarProps) {
   const [sel, setSel] = useState<string | null>(null);
+
+  // Sync internal state with external selectedCategory
+  useEffect(() => {
+    setSel(selectedCategory ?? null);
+  }, [selectedCategory]);
+
   const handle = (id: string) => {
     const newSel = sel === id ? null : id;
     setSel(newSel);
     onSelect?.(newSel);
   };
+
   return (
     <nav className="bg-white border-b px-6 py-2 overflow-x-auto whitespace-nowrap">
       {categories.map((cat) => (

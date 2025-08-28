@@ -5,8 +5,58 @@ import { Tip } from "@/components/Tip";
 import { Note } from "@/components/Note";
 import { CodeBlock } from "@/components/CodeBlock";
 import { PythonRunner } from "@/components/PythonRunner";
+import MDXTable from "@/components/MDXTable";
+import  PythonEditor  from '@/components/PythonEditor';
+import Quiz, { QuizQuestion } from "@/components/Quiz1";
 
 <Heading level={3}>Python Tutorial</Heading>
+# Python Fundamentals Quiz
+
+<Quiz
+  questions={[
+    {
+      question: "Which methods can be used to modify a list?",
+      options: ["len()", "append()", "insert()", "remove()"],
+      correct: [1, 2, 3],
+    },
+    {
+      question: "Which keyword is used to define a function?",
+      options: ["def", "func", "function", "lambda"],
+      correct: [0],
+    },
+    {
+      question: "Which of these are Python data types?",
+      options: ["int", "float", "string", "list", "integer"],
+      correct: [0, 1, 2, 3],
+    },
+  ]}
+/>
+# Python Operators Reference Table
+
+<PythonEditor initialCode={`for i in range(5):\n    print("Hello", i)`} />
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "(), [], {}", description: "Parentheses and braces" },
+    { srNo: 2, operator: "[index], [index:index]", description: "Subscription, slicing" },
+    { srNo: 3, operator: "await x", description: "Await expression" },
+    { srNo: 4, operator: "**", description: "Exponentiation" },
+    { srNo: 5, operator: "+x, -x, ~x", description: "Positive, negative, bitwise NOT" },
+    { srNo: 6, operator: "*, @, /, //, %", description: "Multiplication, matrix multiplication, division, floor division, remainder" },
+    { srNo: 7, operator: "+, -", description: "Addition and subtraction" },
+    { srNo: 8, operator: "<<, >>", description: "Left shifts, Right shifts" },
+    { srNo: 9, operator: "&", description: "Bitwise AND" },
+    { srNo: 10, operator: "^", description: "Bitwise XOR" },
+    { srNo: 11, operator: "|", description: "Bitwise OR" },
+    { srNo: 12, operator: "in, not in, is, is not, <, <=, >, >=, !=, ==", description: "Comparisons, including membership and identity tests" },
+    { srNo: 13, operator: "not x", description: "Boolean NOT" },
+    { srNo: 14, operator: "and", description: "Boolean AND" },
+    { srNo: 15, operator: "or", description: "Boolean OR" },
+    { srNo: 16, operator: "if else", description: "Conditional expression" },
+    { srNo: 17, operator: "lambda", description: "Lambda expression" },
+    { srNo: 18, operator: ":=", description: "Walrus operator" }
+  ]}
+/>
+<PythonEditor initialCode={`for i in range(5):\n    print("Hello", i)`} />
 <Para
   translations={{
     somali: "Hada, Python waa mid ka mid ah luqadaha barnaamijyada(Programming Languages) kuwa ugu caansan. In kasta oo ay tahay luqad ujeedo-guud oo barnaamijyo badan lagu sameen karo, haddana waxaa loo adeegsadaa dhinacyo kala duwan oo barnaamijyo ah ah sida Barashada Mashiinnada, Sirdoonka Artificial, horumarinta shabakadda internet, iyo in ka badan.",
