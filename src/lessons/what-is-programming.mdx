@@ -4,36 +4,22 @@ import  OscillatingLantern  from "@/components/OscillatingLantern";
 import { Tip } from "@/components/Tip";
 import { Note } from "@/components/Note";
 import { CodeBlock } from "@/components/CodeBlock";
-import { PythonRunner } from "@/components/PythonRunner";
+import QuizCard from "@/components/QuizCard";
+
+
 import MDXTable from "@/components/MDXTable";
-import  PythonEditor  from '@/components/PythonEditor';
-import Quiz, { QuizQuestion } from "@/components/Quiz1";
+
+import Quiz1, { QuizQuestion } from "@/components/Quiz1";
 
 <Heading level={3}>Python Tutorial</Heading>
 # Python Fundamentals Quiz
+# Python Fundamentals Quiz
 
-<Quiz
-  questions={[
-    {
-      question: "Which methods can be used to modify a list?",
-      options: ["len()", "append()", "insert()", "remove()"],
-      correct: [1, 2, 3],
-    },
-    {
-      question: "Which keyword is used to define a function?",
-      options: ["def", "func", "function", "lambda"],
-      correct: [0],
-    },
-    {
-      question: "Which of these are Python data types?",
-      options: ["int", "float", "string", "list", "integer"],
-      correct: [0, 1, 2, 3],
-    },
-  ]}
-/>
+
+
 # Python Operators Reference Table
 
-<PythonEditor initialCode={`for i in range(5):\n    print("Hello", i)`} />
+
 <MDXTable
   rows={[
     { srNo: 1, operator: "(), [], {}", description: "Parentheses and braces" },
@@ -56,7 +42,7 @@ import Quiz, { QuizQuestion } from "@/components/Quiz1";
     { srNo: 18, operator: ":=", description: "Walrus operator" }
   ]}
 />
-<PythonEditor initialCode={`for i in range(5):\n    print("Hello", i)`} />
+
 <Para
   translations={{
     somali: "Hada, Python waa mid ka mid ah luqadaha barnaamijyada(Programming Languages) kuwa ugu caansan. In kasta oo ay tahay luqad ujeedo-guud oo barnaamijyo badan lagu sameen karo, haddana waxaa loo adeegsadaa dhinacyo kala duwan oo barnaamijyo ah ah sida Barashada Mashiinnada, Sirdoonka Artificial, horumarinta shabakadda internet, iyo in ka badan.",
@@ -95,7 +81,33 @@ import Quiz, { QuizQuestion } from "@/components/Quiz1";
 </Para>
 <CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
 
-<PythonRunner
-  code={`for i in range(5):
-    print("Hello, World!", i)`}
+
+
+<QuizCard
+  quiz={{
+    title: "Python for Absolute Beginners Quiz",
+    difficulty: "Easy",
+    duration: "15-25 min",
+    passScore: 70,
+    questions: 40,
+    description:
+      "Complete introduction to Python programming covering basics, syntax, and simple programs. Perfect for complete programming beginners with no prior experience.",
+    topics: [
+      "Python Introduction",
+      "Installation",
+      "Basic Syntax",
+      "Variables",
+      "Data Types",
+      "Simple Programs",
+      "First Steps"
+    ],
+    learning: [
+      "Understand what Python is and its uses",
+      "Learn basic Python syntax and concepts",
+      "Write simple Python programs",
+      "Understand variables and basic data types"
+    ],
+    audience: "Complete programming beginners with no prior experience",
+  }}
 />
+

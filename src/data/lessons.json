@@ -29,6 +29,15 @@
   }
 ,
   {
+    "id": "Python-operators-list",
+    "title": "Python Operators?",
+    "slug": "Python-operators-list",
+    "category_id": "programming",
+    "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
+    "order": 1,
+    "group": "Initial"
+  },
+  {
     "id": "control-structures",
     "title": "Control Structures",
     "slug": "control-structures",
