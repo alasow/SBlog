@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Confetti from "react-confetti";
+import { motion } from "framer-motion";
 
 export type QuizQuestion = {
   question: string;
   options: string[];
-  correct: number[]; // index of correct options
+  correct: number[];
 };
 
 export default function Quiz1({
@@ -13,23 +15,27 @@ export default function Quiz1({
   onExit,
 }: {
   questions: QuizQuestion[];
-  onExit: () => void;   // 👈 new prop
+  onExit: () => void;
 }) {
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[][]>(
     Array(questions.length).fill([])
   );
   const [selected, setSelected] = useState<number[]>([]);
-  const [timeLeft, setTimeLeft] = useState(600); // 10 min
+  const [wrongSelections, setWrongSelections] = useState<number[]>([]);
+  const [timeLeft, setTimeLeft] = useState(600);
+  const [shakeTrigger, setShakeTrigger] = useState(0);
   const [timeSpent, setTimeSpent] = useState<number[]>(
     Array(questions.length).fill(0)
   );
   const [showSummary, setShowSummary] = useState(false);
+  const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
 
-  // timer countdown + track per-question time
+  // 🌸 Falling flowers state
+  const [showFlowers, setShowFlowers] = useState(false);
+
   useEffect(() => {
-    if (showSummary || timeLeft === 0) return; // stop timer when quiz finished
-
+    if (showSummary || timeLeft === 0) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
       setTimeSpent((prev) => {
@@ -38,11 +44,9 @@ export default function Quiz1({
         return copy;
       });
     }, 1000);
-
     return () => clearInterval(timer);
   }, [current, showSummary, timeLeft]);
 
-  // format mm:ss
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60).toString().padStart(2, "0");
     const s = (sec % 60).toString().padStart(2, "0");
@@ -64,15 +68,34 @@ export default function Quiz1({
   };
 
   const handleNext = () => {
+    const correct = questions[current].correct;
+    const chosen = [...selected];
+    const isAnswerCorrect =
+      chosen.length === correct.length &&
+      chosen.every((a) => correct.includes(a));
+
+    setIsCorrect(isAnswerCorrect);
+
+    if (!isAnswerCorrect) {
+      setWrongSelections(chosen);
+      setShakeTrigger((prev) => prev + 1);
+      setTimeout(() => setIsCorrect(null), 1000);
+      return;
+    }
+
+    setWrongSelections([]);
     const newAnswers = [...answers];
     newAnswers[current] = selected;
     setAnswers(newAnswers);
 
     if (current === questions.length - 1) {
       setShowSummary(true);
+      setShowFlowers(true); // trigger flowers
+      setTimeout(() => setShowFlowers(false), 4000); // duration of effect
     } else {
       setSelected(answers[current + 1] || []);
       setCurrent((prev) => prev + 1);
+      setIsCorrect(null);
     }
   };
 
@@ -88,11 +111,11 @@ export default function Quiz1({
     setTimeLeft(600);
     setTimeSpent(Array(questions.length).fill(0));
     setShowSummary(false);
+    setIsCorrect(null);
   };
 
   const progressPercent = ((current + 1) / questions.length) * 100;
 
-  // ---- RESULTS SCREEN ----
   if (showSummary) {
     const total = questions.length;
     const correctCount = questions.reduce((acc, q, idx) => {
@@ -104,68 +127,105 @@ export default function Quiz1({
     }, 0);
 
     const percent = Math.round((correctCount / total) * 100);
-    const passingScore = 70; // %
+    const passingScore = 70;
     const passed = percent >= passingScore;
-
     const totalTimeSpent = timeSpent.reduce((a, b) => a + b, 0);
+    const flowerEmojis = ["🌸", "🌼", "🌺", "🌻", "💐"];
 
     return (
-      <div className="max-w-2xl mx-auto p-6 rounded-2xl shadow-lg bg-white text-center">
-        {/* 🔙 Return Arrow */}
-        <button
-          onClick={onExit}
-          className="absolute top-4 left-4 text-gray-600 hover:text-gray-900"
-        >
-          ← Back
-        </button>
-
-        <h2 className="text-2xl font-bold mb-4">Quiz Results</h2>
-
-        <p className="text-4xl font-extrabold mb-2">{percent}%</p>
-        <p className="mb-4">
-          You scored {correctCount} out of {total} questions
-        </p>
-
-        <div className="flex justify-center gap-6 mb-6">
-          <div className="p-4 bg-gray-100 rounded-xl">
-            <p className="text-sm text-gray-500">Time Taken</p>
-            <p className="font-semibold">{formatTime(totalTimeSpent)}</p>
+      <div className="max-w-2xl mx-auto relative">
+        {/* 🎉 Falling flowers starting above card */}
+        {showFlowers && (
+          <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-50 overflow-visible">
+            {Array.from({ length: 80 }).map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{
+                  y: -50 - Math.random() * 200,
+                  x: (Math.random() - 0.5) * 100,
+                  opacity: 1,
+                  scale: 0.5 + Math.random() * 0.5,
+                }}
+                animate={{
+                  y: 300 + Math.random() * 600,
+                  x: (Math.random() - 0.5) * 200,
+                  rotate: Math.random() * 360,
+                  opacity: 0,
+                }}
+                transition={{
+                  duration: 3 + Math.random() * 2,
+                  ease: "easeInOut",
+                }}
+                style={{ left: `${50 + (Math.random() - 0.5) * 50}%` }}
+                className="absolute text-3xl"
+              >
+                {flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)]}
+              </motion.div>
+            ))}
           </div>
-          <div className="p-4 bg-gray-100 rounded-xl">
-            <p className="text-sm text-gray-500">Passing Score</p>
-            <p
-              className={`font-semibold ${
-                passed ? "text-green-600" : "text-red-600"
-              }`}
-            >
-              {passingScore}%
-            </p>
-          </div>
-        </div>
-
-        {passed ? (
-          <p className="text-green-600 font-medium mb-6">
-            🎉 Congratulations! You passed.
-          </p>
-        ) : (
-          <p className="text-red-600 font-medium mb-6">
-            Not quite there yet! Keep practicing.
-          </p>
         )}
 
-        <div className="flex justify-center gap-3">
-          <button
-            onClick={handleRetake}
-            className="px-4 py-2 rounded-lg bg-indigo-600 text-white"
-          >
-            Retake Quiz
-          </button>
+        {/* Confetti if passed */}
+        {passed && (
+          <Confetti
+            width={500}
+            height={400}
+            numberOfPieces={120}
+            recycle={false}
+            gravity={0.3}
+            className="absolute top-0 left-0 w-full h-full pointer-events-none"
+          />
+        )}
+
+        <div className="relative z-10 p-6 rounded-2xl shadow-lg bg-white text-center">
           <button
             onClick={onExit}
-            className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700"
+            className="absolute top-4 left-4 text-gray-600 hover:text-gray-900"
           >
-            Back to Card
+            ← Back
           </button>
+
+          <h2 className="text-3xl font-extrabold mb-4 text-pink-600 animate-bounce">
+            {passed
+              ? "🎉 Fantastic! You Passed! 🎉"
+              : "💪 Keep Going! You Got This!"}
+          </h2>
+          <p className="text-4xl font-bold mb-2">{percent}%</p>
+          <p className="mb-4">
+            You scored {correctCount} out of {total} questions
+          </p>
+
+          <div className="flex justify-center gap-6 mb-6">
+            <div className="p-4 bg-gray-100 rounded-xl">
+              <p className="text-sm text-gray-500">Time Taken</p>
+              <p className="font-semibold">{formatTime(totalTimeSpent)}</p>
+            </div>
+            <div className="p-4 bg-gray-100 rounded-xl">
+              <p className="text-sm text-gray-500">Passing Score</p>
+              <p
+                className={`font-semibold ${
+                  passed ? "text-green-600" : "text-red-600"
+                }`}
+              >
+                {passingScore}%
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-center gap-3">
+            <button
+              onClick={handleRetake}
+              className="px-4 py-2 rounded-lg bg-indigo-600 text-white"
+            >
+              Retake Quiz
+            </button>
+            <button
+              onClick={onExit}
+              className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700"
+            >
+              Back to Card
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -174,7 +234,6 @@ export default function Quiz1({
   // ---- QUIZ SCREEN ----
   return (
     <div className="relative max-w-2xl mx-auto p-6 rounded-2xl shadow-lg bg-white">
-      {/* 🔙 Return Arrow */}
       <button
         onClick={onExit}
         className="absolute top-4 left-4 text-gray-600 hover:text-gray-900"
@@ -182,9 +241,17 @@ export default function Quiz1({
         ← Back
       </button>
 
+      {isCorrect && (
+        <Confetti
+          width={window.innerWidth}
+          height={window.innerHeight}
+          recycle={false}
+          numberOfPieces={150}
+        />
+      )}
+
       {/* Progress Bar */}
       <div className="mb-4">
-        <br />
         <div className="flex justify-between text-sm mb-1">
           <span>
             Question {current + 1} of {questions.length}
@@ -199,7 +266,7 @@ export default function Quiz1({
         </div>
       </div>
 
-      {/* Timer aligned to right */}
+      {/* Timer */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-lg font-semibold">{questions[current].question}</h2>
         <span className="text-sm font-mono text-red-600">
@@ -209,25 +276,54 @@ export default function Quiz1({
 
       {/* Options */}
       <div className="space-y-2">
-        {questions[current].options.map((opt, idx) => (
-          <label
-            key={idx}
-            className={`block p-2 rounded-lg cursor-pointer border ${
-              selected.includes(idx)
-                ? "bg-indigo-100 border-indigo-500"
-                : "bg-gray-50 border-gray-300"
-            }`}
-          >
-            <input
-              type={isMulti ? "checkbox" : "radio"}
-              checked={selected.includes(idx)}
-              onChange={() => handleSelect(idx)}
-              className="mr-2"
-              name={`q-${current}`}
-            />
-            {opt}
-          </label>
-        ))}
+        {questions[current].options.map((opt, idx) => {
+          const isWrongSelection = wrongSelections.includes(idx);
+          const isSelected = selected.includes(idx);
+          const isCorrectAnswer =
+            isCorrect && isSelected && questions[current].correct.includes(idx);
+
+          return (
+            <motion.label
+              key={`${idx}-${shakeTrigger}`}
+              animate={
+                isWrongSelection ? { x: [-8, 8, -8, 8, 0] } : {}
+              }
+              transition={{ duration: 0.4 }}
+              className={`flex items-center justify-between p-2 rounded-lg cursor-pointer border transition-colors duration-300
+                ${
+                  isWrongSelection
+                    ? "bg-red-50 border-red-400 text-red-600"
+                    : isCorrectAnswer
+                    ? "bg-green-50 border-green-500 text-green-700"
+                    : isSelected
+                    ? "bg-indigo-100 border-indigo-500"
+                    : "bg-gray-50 border-gray-300"
+                }`}
+            >
+              <div className="flex items-center">
+                <input
+                  type={isMulti ? "checkbox" : "radio"}
+                  checked={isSelected}
+                  onChange={() => {
+                    handleSelect(idx);
+                    setWrongSelections([]);
+                  }}
+                  className="mr-2"
+                  name={`q-${current}`}
+                />
+                {opt}
+              </div>
+
+              {isWrongSelection && (
+                <span className="ml-2 text-red-500 font-bold text-lg">✖</span>
+              )}
+
+              {isCorrectAnswer && (
+                <span className="ml-2 text-green-600 font-bold text-lg">✔</span>
+              )}
+            </motion.label>
+          );
+        })}
       </div>
 
       {/* Navigation Buttons */}

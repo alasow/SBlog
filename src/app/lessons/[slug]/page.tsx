@@ -5,8 +5,12 @@ import { MDXComponentsMap } from "@/lessons";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { LessonLanguageSwitcher } from "@/components/LessonLanguageSwitcher";
 
-export default function LessonPage({ params }: { params: { slug: string } }) {
-  const { slug } = params;
+export default async function LessonPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params; // ✅ await params
 
   const currentLesson = lessons.find((l) => l.slug === slug);
   if (!currentLesson) return notFound();
@@ -15,19 +19,17 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
   if (!LessonComponent) return notFound();
 
   // Filter lessons in the same category
-const categoryLessons = lessons
-  .filter((l) => l.category_id === currentLesson.category_id)
-  // optionally sort them by order if needed
-  .sort((a, b) => a.order - b.order);
+  const categoryLessons = lessons
+    .filter((l) => l.category_id === currentLesson.category_id)
+    .sort((a, b) => a.order - b.order);
 
-const currentIndex = categoryLessons.findIndex((l) => l.slug === slug);
+  const currentIndex = categoryLessons.findIndex((l) => l.slug === slug);
 
-const prevLesson =
-  currentIndex > 0 ? categoryLessons[currentIndex - 1] : null;
-const nextLesson =
-  currentIndex < categoryLessons.length - 1
-    ? categoryLessons[currentIndex + 1]
-    : null;
+  const prevLesson = currentIndex > 0 ? categoryLessons[currentIndex - 1] : null;
+  const nextLesson =
+    currentIndex < categoryLessons.length - 1
+      ? categoryLessons[currentIndex + 1]
+      : null;
 
   return (
     <LanguageProvider>

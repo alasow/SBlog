@@ -1,107 +1,68 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import CodeMirror from "@uiw/react-codemirror";
-import { python } from "@codemirror/lang-python";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { useState } from "react";
 
-export default function PythonEditor({
-  initialCode = `print("Hello, Sarmad!")`,
-}: {
-  initialCode?: string;
-}) {
-  const [pyodide, setPyodide] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [output, setOutput] = useState("");
+export default function InlineCodeRunner({ initialCode }: { initialCode: string }) {
   const [code, setCode] = useState(initialCode);
+  const [output, setOutput] = useState<string>("");
+  const [editable, setEditable] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadPyodideScript() {
-      if ((window as any).loadPyodide) {
-        const py = await (window as any).loadPyodide({
-          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/",
-        });
-        if (!cancelled) {
-          setPyodide(py);
-          setLoading(false);
-        }
-        return;
-      }
-
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js";
-      script.onload = async () => {
-        const py = await (window as any).loadPyodide({
-          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/",
-        });
-        if (!cancelled) {
-          setPyodide(py);
-          setLoading(false);
-        }
-      };
-      script.onerror = () => console.error("Failed to load Pyodide script");
-      document.body.appendChild(script);
-    }
-
-    loadPyodideScript();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const runCode = async () => {
-    if (!pyodide) {
-      setOutput("Pyodide is still loading…");
-      return;
-    }
-
+  async function runCode() {
+    setOutput("⏳ Running...");
     try {
-      // Redirect stdout
-      pyodide.runPython(`
-import sys
-from js import console
-class StdoutCatcher:
-    def __init__(self):
-        self.content = ""
-    def write(self, s):
-        self.content += s
-    def flush(self):
-        pass
-sys.stdout = StdoutCatcher()
-      `);
-
-      await pyodide.runPythonAsync(code);
-
-      // Get captured output
-      const captured = pyodide.runPython("sys.stdout.content");
-      setOutput(captured ?? "");
-    } catch (err: any) {
-      setOutput(err.toString());
+      const res = await fetch("https://emkc.org/api/v2/piston/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: "python",
+          version: "3.10.0",
+          files: [{ content: code }],
+        }),
+      });
+      const data = await res.json();
+      setOutput(data.run.output || "✅ No output");
+    } catch (err) {
+      setOutput("❌ Error running code");
     }
-  };
+  }
 
   return (
-    <div className="my-6">
-      <CodeMirror
-        value={code}
-        height="200px"
-        extensions={[python()]}
-        theme={oneDark}
-        onChange={(value) => setCode(value)}
-      />
-      <button
-        onClick={runCode}
-        disabled={loading}
-        className={`mt-2 px-4 py-2 rounded text-white ${
-          loading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
-        }`}
-      >
-        {loading ? "Loading Pyodide…" : "Run"}
-      </button>
-      <pre className="mt-2 p-2 bg-gray-100 rounded min-h-[50px]">{output}</pre>
+    <div className="my-4 border rounded-md p-2 bg-white shadow-sm">
+      {/* Buttons top-right */}
+      <div className="flex justify-end gap-2 mb-2">
+        <button
+          onClick={() => setEditable(!editable)}
+          className="px-2 py-1 text-xs rounded-md bg-gray-200 hover:bg-gray-300"
+        >
+          {editable ? "Lock" : "Edit"}
+        </button>
+        <button
+          onClick={runCode}
+          className="px-2 py-1 text-xs rounded-md bg-blue-600 text-white hover:bg-blue-700"
+        >
+          ▶ Run
+        </button>
+      </div>
+
+      {/* Code Block or Textarea */}
+      {editable ? (
+        <textarea
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          className="w-full font-mono text-sm p-2 rounded-md border bg-gray-900 text-white h-32"
+        />
+      ) : (
+        <pre className="bg-gray-900 text-white text-sm p-2 rounded-md overflow-x-auto">
+          {code}
+        </pre>
+      )}
+
+      {/* Output */}
+      {output && (
+        <div className="mt-2 bg-black text-green-400 text-xs font-mono p-2 rounded-md whitespace-pre-wrap">
+          {output}
+        </div>
+      )}
     </div>
   );
 }

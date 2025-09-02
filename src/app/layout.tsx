@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import LayoutClientWrapper from "@/components/LayoutClientWrapper";
 import Footer from "@/components/Footer";
+
 import Link from "next/link";
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
         </header> */}
         <LayoutClientWrapper>{children}</LayoutClientWrapper>
+     
            <Footer />
       </body>
     </html>

@@ -5,7 +5,11 @@ import { Tip } from "@/components/Tip";
 import { Note } from "@/components/Note";
 import { CodeBlock } from "@/components/CodeBlock";
 import QuizCard from "@/components/QuizCard";
+import FeedbackForm from "@/components/FeedbackForm"
 
+
+import InlineCodeRunner from "@/components/InlineCodeRunner";
+ 
 
 import MDXTable from "@/components/MDXTable";
 
@@ -15,7 +19,10 @@ import Quiz1, { QuizQuestion } from "@/components/Quiz1";
 # Python Fundamentals Quiz
 # Python Fundamentals Quiz
 
-
+<InlineCodeRunner initialCode={`tup1 = (10, 20/80, 0.25, 10/40, 30, 10, 55)
+print ("Tup1:", tup1)
+c = tup1.count(0.25)
+print ("count of 10:", c)`} />
 
 # Python Operators Reference Table
 
@@ -81,7 +88,7 @@ import Quiz1, { QuizQuestion } from "@/components/Quiz1";
 </Para>
 <CodeBlock code={`function Hello() {\n  return <h1>Hello World</h1>;\n}`} />
 
-
+<br />
 
 <QuizCard
   quiz={{
@@ -110,4 +117,5 @@ import Quiz1, { QuizQuestion } from "@/components/Quiz1";
     audience: "Complete programming beginners with no prior experience",
   }}
 />
+
 
