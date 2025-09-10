@@ -21,21 +21,30 @@
   {
     "id": "intro-to-programming",
     "title": "What is Programming?",
-    "slug": "what-is-programming",
+    "slug": "Introduction",
     "category_id": "programming",
     "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
     "order": 1,
-    "group": "Initial"
+    "group": "Python Basics"
   }
 ,
   {
-    "id": "Python-operators-list",
-    "title": "Python Operators?",
-    "slug": "Python-operators-list",
+    "id": "Installing Python",
+    "title": "Installing Python!",
+    "slug": "Installing_Python",
     "category_id": "programming",
-    "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
+    "content": "Operators are used to perform operations on variables and values. In the example below, we use the + operator to add together two values.",
     "order": 1,
-    "group": "Initial"
+    "group": "Python Basics"
+  },
+  {
+    "id": "Variables & Data Types",
+    "title": "Variables & Data Types!",
+    "slug": "Variables_Data_Types",
+    "category_id": "programming",
+    "content": "Operators are used to perform operations on variables and values. In the example below, we use the + operator to add together two values.",
+    "order": 1,
+    "group": "Python Basics"
   },
   {
     "id": "control-structures",

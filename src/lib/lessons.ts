@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
-const lessonsDirectory = path.join(process.cwd(), "src/app/content/lessons");
+const lessonsDirectory = path.join(process.cwd(), "src/content/lessons");
 type LessonMeta = {
   title: string;
   description: string;
