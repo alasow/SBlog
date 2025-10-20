@@ -1,124 +1,116 @@
+"use client";
+
 import MarketingLayout from "@/components/MarketingLayout";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import TestimonialCarousel from "@/components/TestimonialCarousel";
+const testimonials = [
+  { initial: "A", name: "Amina", role: "University Student", text: "Sarmad Blog makes complex topics easy and fun!", gradient: "from-purple-500 to-pink-400" },
+  { initial: "M", name: "Mohamed", role: "Developer", text: "Interactive examples make learning enjoyable and effective.", gradient: "from-indigo-500 to-blue-400" },
+  { initial: "H", name: "Hassan", role: "Tech Enthusiast", text: "The lessons are short, visual, and easy to follow.", gradient: "from-pink-500 to-orange-400" },
+  { initial: "F", name: "Fatima", role: "Junior Developer", text: "Sarmad’s lessons fit perfectly into my coding practice routine.", gradient: "from-green-500 to-teal-400" },
+];
 
 export default function HomePage() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex((prev) => (prev + 1) % testimonials.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const testimonial = testimonials[index];
+
   return (
     <MarketingLayout>
-     <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-     <section className="relative bg-gradient-to-r from-blue-50/60 via-white/30 to-blue-100/60 py-20 backdrop-blur-md">
-  <div className="container mx-auto px-6 lg:px-12 text-center lg:text-left flex flex-col lg:flex-row items-center gap-12">
-    
-    {/* Text Content */}
-    <div className="flex-1 bg-white/20 backdrop-blur-sm p-6 rounded-2xl shadow-lg">
-      <h1 className="text-4xl md:text-6xl font-bold text-gray-900 leading-tight">
-        Learn Smarter with <span className="text-blue-600">Sarmad Blog</span>
-      </h1>
-      <p className="mt-6 text-lg text-gray-700 max-w-lg">
-        Explore tutorials, lessons, and guides across multiple subjects — designed 
-        to make learning interactive, simple, and fun.
-      </p>
-      <div className="mt-6 flex gap-4 justify-center lg:justify-start">
-        <Link
-          href="/lessons"
-          className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700"
-        >
-          Get Started
-        </Link>
-        <Link
-          href="/about"
-          className="px-6 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          Learn More
-        </Link>
-      </div>
-    </div>
+      <div className="flex flex-col w-full">
 
-    {/* Illustration */}
-    <div className="flex-1 bg-white/20 backdrop-blur-sm p-6 rounded-2xl shadow-lg">
-      <img
-        src="/images/hero-illustration.svg"
-        alt="Learning Illustration"
-        className="w-full max-w-lg mx-auto"
-      />
-    </div>
-
-  </div>
-</section>
-
-      {/* Features */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-6 lg:px-12 text-center">
-          <h2 className="text-3xl font-bold text-gray-900">Why Choose Sarmad?</h2>
-          <p className="mt-4 text-gray-600">We make learning structured, visual, and easy to follow.</p>
-          <div className="mt-12 grid md:grid-cols-3 gap-8">
-            <div className="p-6 bg-gray-50 rounded-xl shadow hover:shadow-md transition">
-              <h3 className="text-xl font-semibold text-blue-600">Structured Lessons</h3>
-              <p className="mt-2 text-gray-600">
-                Organized categories and topics with clear navigation.
+        {/* Hero Section */}
+        <section className="relative w-full bg-gradient-to-r from-blue-50/60 via-white/30 to-blue-100/60 backdrop-blur-md py-20">
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-blue-50/60 via-white/30 to-blue-100/60"></div>
+          <div className="flex flex-col lg:flex-row items-center gap-12 w-full px-6 lg:px-12 max-w-7xl mx-auto">
+            <div className="flex-1 text-center lg:text-left">
+              <h1 className="text-3xl md:text-5xl font-bold leading-tight text-gray-900/90">
+                Learn Smarter, Faster
+              </h1>
+              <p className="mt-4 text-lg md:text-xl max-w-md mx-auto lg:mx-0 text-gray-700/90">
+                Bite-sized lessons to upgrade your skills.
               </p>
-            </div>
-            <div className="p-6 bg-gray-50 rounded-xl shadow hover:shadow-md transition">
-              <h3 className="text-xl font-semibold text-blue-600">Interactive Content</h3>
-              <p className="mt-2 text-gray-600">
-                Code editors, charts, and visuals to help you practice as you learn.
-              </p>
-            </div>
-            <div className="p-6 bg-gray-50 rounded-xl shadow hover:shadow-md transition">
-              <h3 className="text-xl font-semibold text-blue-600">Always Free</h3>
-              <p className="mt-2 text-gray-600">
-                Knowledge should be accessible to everyone — forever free.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Course Previews */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-6 lg:px-12">
-          <h2 className="text-3xl font-bold text-gray-900 text-center">Explore Categories</h2>
-          <div className="mt-12 grid md:grid-cols-3 gap-8">
-            {["Python Basics", "Web Development", "Data Science"].map((title, i) => (
-              <div
-                key={i}
-                className="bg-white p-6 rounded-xl shadow hover:shadow-md transition"
-              >
-                <h3 className="text-xl font-semibold">{title}</h3>
-                <p className="mt-2 text-gray-600">
-                  Learn step by step with structured lessons and practical examples.
-                </p>
+              <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link
-                  href={`/categories/${title.toLowerCase().replace(" ", "-")}`}
-                  className="mt-4 inline-block text-blue-600 font-semibold hover:underline"
+                  href="/lessons"
+                  className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 text-center"
                 >
-                  Start Learning →
+                  Get Started
+                </Link>
+                <Link
+                  href="/about"
+                  className="px-6 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 text-center"
+                >
+                  Learn More
                 </Link>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-6 lg:px-12 text-center">
-          <h2 className="text-3xl font-bold text-gray-900">What Students Say</h2>
-          <div className="mt-12 grid md:grid-cols-2 gap-8">
-            <div className="p-6 bg-gray-50 rounded-xl shadow">
-              <p className="text-gray-600">“Sarmad Blog makes it so easy to understand complex topics. The visuals are amazing!”</p>
-              <h4 className="mt-4 font-semibold">— Amina, University Student</h4>
             </div>
-            <div className="p-6 bg-gray-50 rounded-xl shadow">
-              <p className="text-gray-600">“I love the structured categories and interactive examples. It feels like W3Schools but smarter.”</p>
-              <h4 className="mt-4 font-semibold">— Mohamed, Developer</h4>
+
+            <div className="flex-1 mt-8 lg:mt-0 flex justify-center">
+              <img
+                src="/hero.png"
+                alt="Learning Illustration"
+                className="w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg"
+              />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-     
-    </div>
+        {/* Features */}
+        <section className="py-16 w-full bg-white">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center">
+            <h2 className="text-3xl font-bold text-gray-900">Why Choose Sarmad?</h2>
+            <p className="mt-4 text-gray-600">We make learning structured, visual, and easy to follow.</p>
+            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {[
+                { title: "Structured Lessons", desc: "Organized categories and topics with clear navigation." },
+                { title: "Interactive Content", desc: "Code editors, charts, and visuals to help you practice as you learn." },
+                { title: "Always Free", desc: "Knowledge should be accessible to everyone — forever free." },
+              ].map((feature, i) => (
+                <div key={i} className="p-6 bg-gray-50 rounded-xl shadow hover:shadow-md transition flex flex-col h-full">
+                  <h3 className="text-xl font-semibold text-blue-600">{feature.title}</h3>
+                  <p className="mt-2 text-gray-600 flex-1">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Categories */}
+        <section className="py-16 bg-[#fff2e9] w-full">
+          <div className="max-w-7xl mx-auto px-6 lg:px-12 text-center">
+            <h2 className="text-3xl font-bold text-gray-900">Explore Categories</h2>
+            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {["Python Basics", "Web Development", "Data Science"].map((title, i) => (
+                <div key={i} className="bg-white p-6 rounded-xl shadow hover:shadow-md transition flex flex-col h-full">
+                  <h3 className="text-xl font-semibold">{title}</h3>
+                  <p className="mt-2 text-gray-600 flex-1">
+                    Learn step by step with structured lessons and practical examples.
+                  </p>
+                  <Link
+                    href={`/categories/${title.toLowerCase().replace(" ", "-")}`}
+                    className="mt-4 text-blue-600 font-semibold hover:underline"
+                  >
+                    Start Learning →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Testimonials */}
+       <TestimonialCarousel />
+
+      </div>
     </MarketingLayout>
   );
 }

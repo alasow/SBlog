@@ -39,34 +39,40 @@ export default function Sidebar({ selectedCategory }: SidebarProps) {
   );
 
   return (
-    <div className="w-full">
+    <div className="w-full bg-white  p-4 ">
       {selectedCategory ? (
         <>
           <h3 className="text-lg font-semibold mb-2">Lessons</h3>
           {Object.entries(groupedLessons).map(([groupName, lessons]) => (
             <div key={groupName} className="mb-4">
               <h4 className="font-semibold">{groupName}:</h4>
-              <ul className="ml-4 space-y-1">
-                {lessons.map((lesson) => {
-                  const isActive = lesson.slug === currentSlug;
+<ul className="w-full">
+  {lessons.map((lesson) => {
+    const isActive = lesson.slug === currentSlug;
+    return (
+      <li
+        key={lesson.id}
+        className={`border-b border-gray-200 last:border-none ${
+          isActive ? "bg-green-50" : ""
+        }`}
+      >
+        <Link
+          href={`/lessons/${lesson.slug}`}
+          className={`flex items-center w-full px-4 py-2 transition-all duration-150 ${
+            isActive
+              ? "border-l-4 border-green-500 font-semibold text-green-900 bg-green-50"
+              : "hover:bg-gray-50 text-gray-800"
+          }`}
+        >
+          <span className="flex-1">{lesson.title}</span>
+        </Link>
+      </li>
+    );
+  })}
+</ul>
 
-                  return (
-                    <li key={lesson.id}>
-         <Link
-  href={`/lessons/${lesson.slug}`}
-  className={`flex items-center justify-between px-2 py-1 rounded-md transition-all ${
-    isActive
-      ? "bg-green-200/60 border-l-4 border-green-500 font-semibold text-green-900 shadow-sm"
-      : "hover:bg-gray-100 text-gray-800"
-  }`}
->
-  <span>{lesson.title}</span>
-  {isActive && <span className="text-green-600 font-bold">→</span>}
-</Link>
-                    </li>
-                  );
-                })}
-              </ul>
+
+
             </div>
           ))}
           {filteredLessons.length === 0 && (

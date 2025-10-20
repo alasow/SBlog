@@ -39,7 +39,7 @@ import Footer from "@/components/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sarmad Blog",
+  title: "Sarmad Platform",
   description: "Tutorial-style platform",
 };
 
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.className} bg-[#f8faff] text-gray-900 min-h-screen flex flex-col`}>
-        {children}
+         <main className="flex-grow">{children}</main>
         <Footer />
       </body>
     </html>
