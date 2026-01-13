@@ -3,12 +3,22 @@ import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+<<<<<<< HEAD
 export default function CategoryPage({
   params,
 }: {
   params: { category: string };
 }) {
   const { category } = params;
+=======
+export default async function CategoryPage({
+  params,
+}: {
+  params: Promise<{ category: string }>;
+}) {
+  // ✅ THIS LINE FIXES THE ERROR
+  const { category } = await params;
+>>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
 
   const categoryLessons = lessons
     .filter((l) => l.category_id === category)
@@ -20,8 +30,11 @@ export default function CategoryPage({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6">
+<<<<<<< HEAD
 
       {/* LEFT SIDEBAR */}
+=======
+>>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
       <aside className="hidden lg:block">
         <div className="sticky top-24 bg-white border rounded-md p-4">
           <Sidebar
@@ -31,7 +44,10 @@ export default function CategoryPage({
         </div>
       </aside>
 
+<<<<<<< HEAD
       {/* MAIN CONTENT */}
+=======
+>>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
       <main className="bg-white border rounded-md p-6 min-h-[70vh]">
         <h1 className="text-2xl font-bold mb-4">
           {firstLesson.title}
@@ -50,7 +66,10 @@ export default function CategoryPage({
           </Link>
         </div>
       </main>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
     </div>
   );
 }

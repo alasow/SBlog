@@ -3,7 +3,11 @@ import Sidebar from "@/components/Sidebar";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+<<<<<<< HEAD
 export default function LessonPage({
+=======
+export default async function LessonPage({
+>>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
   params,
 }: {
   params: { category: string; lesson: string };
