@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Menu, X } from "lucide-react";
 
 interface TOCItem {
   level: number;
@@ -9,83 +10,53 @@ interface TOCItem {
 }
 
 interface LessonData {
-  slug: string;
   title: string;
-  description: string;
+  description?: string;
   content: string;
   toc?: TOCItem[];
 }
 
-import { MenuIcon, XIcon } from "lucide-react";
-
-export default function LessonContentClient({ lesson }: { lesson: LessonData }) {
+export default function LessonContentClient({
+  lesson,
+}: {
+  lesson: LessonData;
+}) {
   const [showTOC, setShowTOC] = useState(false);
 
   return (
-    <div className="relative flex flex-col lg:flex-row max-w-screen-xl mx-auto px-4 py-8 gap-8">
-      
-      {/* Mobile: Toggle TOC button */}
-      {lesson.toc && lesson.toc.length > 0 && (
-        <>
-          <button
-            onClick={() => setShowTOC(true)}
-            className="lg:hidden mb-4 flex items-center gap-2 text-blue-600"
-          >
-            <MenuIcon className="w-5 h-5" />
-            Show Topics
-          </button>
+    <div className="w-full overflow-x-hidden">
 
-          {/* Slide-in TOC drawer */}
-          {showTOC && (
-            <div className="fixed inset-0 z-50 bg-black bg-opacity-40 flex">
-              <div className="w-64 bg-white dark:bg-gray-900 p-4 overflow-y-auto shadow-lg">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-semibold">Topics</h2>
-                  <button onClick={() => setShowTOC(false)}>
-                    <XIcon className="w-5 h-5 text-gray-600" />
-                  </button>
-                </div>
-                <ul className="space-y-2">
-                  {lesson.toc.map((item) => (
-                    <li key={item.id} style={{ marginLeft: `${(item.level - 2) * 1}rem` }}>
-                      <a
-                        href={`#${item.id}`}
-                        className="block text-sm text-blue-600 hover:underline"
-                        onClick={() => setShowTOC(false)}
-                      >
-                        {item.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {/* Clicking outside closes TOC */}
-              <div className="flex-1" onClick={() => setShowTOC(false)} />
-            </div>
-          )}
-        </>
+      {/* Mobile TOC Button */}
+      {lesson.toc && lesson.toc.length > 0 && (
+        <button
+          onClick={() => setShowTOC(true)}
+          className="lg:hidden mb-4 flex items-center gap-2 text-blue-600"
+        >
+          <Menu className="w-4 h-4" />
+          Topics
+        </button>
       )}
 
-      {/* Main content */}
-      <article className="prose prose-lg dark:prose-invert max-w-3xl w-full">
-        <h1 className="text-3xl font-bold mb-2">{lesson.title}</h1>
-
-        {lesson.description && (
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
-            {lesson.description}
-          </p>
-        )}
-
-        {/* Desktop static TOC */}
-        {lesson.toc && lesson.toc.length > 0 && (
-          <div className="hidden lg:block mb-8 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <h2 className="text-xl font-semibold mb-2">Table of Contents</h2>
-            <ul className="space-y-1">
-              {lesson.toc.map((item) => (
-                <li key={item.id} style={{ marginLeft: `${(item.level - 2) * 1}rem` }}>
+      {/* Mobile TOC Drawer */}
+      {showTOC && (
+        <div className="fixed inset-0 z-50 flex">
+          <div className="w-72 bg-white p-4 shadow-xl overflow-y-auto">
+            <div className="flex justify-between mb-4">
+              <h3 className="font-semibold">Contents</h3>
+              <button onClick={() => setShowTOC(false)}>
+                <X />
+              </button>
+            </div>
+            <ul className="space-y-2 text-sm">
+              {lesson.toc?.map((item) => (
+                <li
+                  key={item.id}
+                  style={{ marginLeft: `${(item.level - 2) * 12}px` }}
+                >
                   <a
                     href={`#${item.id}`}
-                    className="hover:text-blue-600 dark:hover:text-blue-400"
+                    onClick={() => setShowTOC(false)}
+                    className="text-blue-600 hover:underline"
                   >
                     {item.text}
                   </a>
@@ -93,13 +64,54 @@ export default function LessonContentClient({ lesson }: { lesson: LessonData }) 
               ))}
             </ul>
           </div>
-        )}
+          <div
+            className="flex-1 bg-black/30"
+            onClick={() => setShowTOC(false)}
+          />
+        </div>
+      )}
 
-        <div
-          className="lesson-content"
-          dangerouslySetInnerHTML={{ __html: lesson.content }}
-        />
-      </article>
+      {/* MAIN CONTENT */}
+      <div className="w-full px-2 sm:px-3 md:px-4 lg:px-8">
+        <article
+          className="
+            prose prose-lg
+            mx-auto
+            w-full
+            max-w-full lg:max-w-[1100px]
+          "
+        >
+          <h1>{lesson.title}</h1>
+
+          {lesson.description && (
+            <p className="text-gray-600 text-lg">{lesson.description}</p>
+          )}
+
+          <div
+            className="lesson-content"
+            dangerouslySetInnerHTML={{ __html: lesson.content }}
+          />
+        </article>
+      </div>
+
+      {/* Desktop TOC */}
+      {lesson.toc && lesson.toc.length > 0 && (
+        <aside className="hidden lg:block mt-10 border-t pt-6 max-w-[1100px] mx-auto px-4">
+          <h3 className="font-semibold mb-3">On this page</h3>
+          <ul className="space-y-2 text-sm">
+            {lesson.toc.map((item) => (
+              <li
+                key={item.id}
+                style={{ marginLeft: `${(item.level - 2) * 12}px` }}
+              >
+                <a href={`#${item.id}`} className="hover:text-blue-600">
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
   );
 }

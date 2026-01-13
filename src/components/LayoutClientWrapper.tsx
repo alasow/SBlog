@@ -2,14 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import Link from "next/link";
+import categories from "@/data/categories.json";
+
+import {
+  Menu,
+  X,
+  Search,
+  ChevronDown,
+  BookOpen,
+  GraduationCap,
+  Code,
+} from "lucide-react";
+
 import CategoryBar from "./CategoryBar";
 import Sidebar from "./Sidebar";
-import { MenuIcon, XIcon } from "lucide-react";
-import Header from "@/components/Header";
-import FeedbackForm from "@/components/FeedbackForm";
-import { BookOpen, GraduationCap, Code } from "lucide-react";
-import Slider from "@/components/Slider"; // make sure the path matches your structure
-import TableOfContents from "@/components/TableOfContents"; // make sure the path matches your structure
 
 export default function LayoutClientWrapper({
   children,
@@ -17,152 +24,285 @@ export default function LayoutClientWrapper({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  function resetToHome() {
-    setSelectedCategory(null);
-  }
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  // 🔑 NEW: active course
+  const [activeCourse, setActiveCourse] = useState<string | null>(null);
 
   useEffect(() => {
     if (pathname === "/") setSelectedCategory(null);
+
+    // Reset course selection when leaving lessons
+    if (!pathname.startsWith("/lessons")) {
+      setActiveCourse(null);
+    }
+
+    setMobileMenuOpen(false);
+  }, [pathname]);
+  useEffect(() => {
+    if (pathname === "/") setSelectedCategory(null);
+    setMobileMenuOpen(false);
   }, [pathname]);
 
-  const isLandingPage = !selectedCategory;
-  const isHomePage = pathname === "/";
-  const segments = pathname.split("/").filter(Boolean);
-  const isLessonPage = segments.length >= 3;
-
+  const isHome = pathname === "/lessons";
+  const isLessonsLanding =
+    pathname === "/lessons" && !activeCourse;
   return (
-    <>
-      {/* ✅ Fixed Top Header + Category Bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md border-b border-gray-200">
-        <Header resetCategory={resetToHome} />
-        <div className="border-t border-gray-100">
-          <CategoryBar
-            selectedCategory={selectedCategory}
-            onSelect={(id) => setSelectedCategory(id)}
-          />
+    <div className="min-h-screen bg-[#f5f5f5] overflow-x-hidden">
+
+      {/* ───────── Utility Top Bar ───────── */}
+      <nav className="bg-black text-white text-sm sticky top-0 z-[60] h-10 flex items-center">
+        <div className="max-w-[1800px] mx-auto px-3 flex w-full items-center">
+          <span className="font-medium">Sarmad Learning Platform</span>
+          <span className="ml-4 opacity-80 hidden sm:block">
+            Knowledge for Everyone
+          </span>
+          <div className="ml-auto opacity-70">Learn • Practice • Grow</div>
+        </div>
+      </nav>
+
+      {/* ───────── Main Navigation ───────── */}
+      <header className="bg-white border-b border-gray-300 sticky top-10 lg:top-0 z-50">
+        <div className="max-w-[1800px] mx-auto px-2 sm:px-3 md:px-4 h-14 flex items-center gap-3">
+
+          {/* Logo / Topics */}
+          <button
+            onClick={() => setTopicsOpen((v) => !v)}
+            className="flex items-center gap-1 font-bold text-blue-600 text-lg lg:pointer-events-none"
+          >
+            <span className="hidden lg:block">Sarmad Learning</span>
+            <span className="lg:hidden">Topics</span>
+            <ChevronDown className="w-4 h-4 lg:hidden" />
+          </button>
+
+         {/* Categories (desktop only) */}
+<button className="hidden lg:flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-600">
+  <svg
+    className="w-4 h-4"
+    fill="currentColor"
+    viewBox="0 0 512 512"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M64 64l0 128 128 0 0-128L64 64zM32 32l32 0 128 0 32 0 0 32 0 128 0 32-32 0L64 224l-32 0 0-32L32 64l0-32zM64 320l0 128 128 0 0-128L64 320zM32 288l32 0 128 0 32 0 0 32 0 128 0 32-32 0L64 480l-32 0 0-32 0-128 0-32zM448 64L320 64l0 128 128 0 0-128zM320 32l128 0 32 0 0 32 0 128 0 32-32 0-128 0-32 0 0-32 0-128 0-32 32 0zm0 288l0 128 128 0 0-128-128 0zm-32-32l32 0 128 0 32 0 0 32 0 128 0 32-32 0-128 0-32 0 0-32 0-128 0-32z" />
+  </svg>
+  Categories
+  {/* <ChevronDown className="w-4 h-4" /> */}
+</button>
+
+         
+    {/* Search (desktop only) */}
+          <div className="hidden lg:flex relative w-full max-w-[600px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              placeholder="Search tutorials..."
+              className="w-full text-sm pl-9 pr-3 py-2 rounded-full bg-gray-100 focus:bg-white focus:border-blue-500 border border-transparent outline-none transition"
+            />
+          </div>
+
+          {/* Right actions */}
+          <div className="ml-auto flex items-center gap-4">
+
+            {/* Desktop links */}
+            <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-700">
+              <Link href="/library" className="hover:text-blue-600">Library</Link>
+              <Link href="/courses" className="hover:text-blue-600">Courses</Link>
+              <Link
+                href="/login"
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:opacity-90"
+              >
+                Login
+              </Link>
+            </nav>
+
+            {/* Mobile toggle (Menu / X) */}
+             {/* ✅ MOBILE Categories (LEFT of hamburger) */}
+            <button
+              onClick={() => setTopicsOpen((v) => !v)}
+              className="lg:hidden flex items-center gap-2 text-sm font-semibold text-gray-700"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="currentColor"
+                viewBox="0 0 512 512"
+              >
+                <path d="M64 64h128v128H64zM320 64h128v128H320zM64 320h128v128H64zM320 320h128v128H320z" />
+              </svg>
+              Categories
+            </button>
+            <button
+              className="lg:hidden"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ───────── Mobile Menu Dropdown ───────── */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden px-1 pt-1">
+          <div className="bg-white border border-gray-300 rounded-lg shadow-lg p-4 flex flex-col space-y-3 relative">
+
+            {/* Search */}
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                placeholder="Search tutorials, courses and ebooks..."
+                className="w-full text-sm pl-9 pr-3 py-2 rounded-lg bg-gray-100 outline-none border border-white transition-colors hover:border-gray-400 focus:border-green-600"
+              />
+            </div>
+
+            {/* Links */}
+            <Link
+              href="/library"
+              className="text-gray-700 font-semibold hover:text-green-600 transition-colors"
+            >
+              Library
+            </Link>
+
+            <Link
+              href="/courses"
+              className="text-gray-700 font-semibold hover:text-green-600 transition-colors"
+            >
+              Courses
+            </Link>
+
+            <Link
+              href="/certifications"
+              className="text-gray-700 font-semibold hover:text-green-600 transition-colors"
+            >
+              Certifications
+            </Link>
+
+            <Link
+              href="/login"
+              className="bg-green-600 text-white py-2 px-4 rounded hover:opacity-80 font-semibold mt-2"
+            >
+              Login
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* ───────── Topics dropdown (mobile) ───────── */}
+      {topicsOpen && (
+        <div className="lg:hidden px-1 pt-1">
+          <div className="bg-white border border-gray-300 rounded-lg shadow-lg p-3 relative">
+            <button
+              className="absolute top-2 right-2"
+              onClick={() => setTopicsOpen(false)}
+            >
+              <X className="w-5 h-5 text-gray-600" />
+            </button>
+            <CategoryBar
+              selectedCategory={selectedCategory}
+              onSelect={(id) => {
+                setSelectedCategory(id);
+                setTopicsOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+     
+
+      {/* ───────── Main Layout ───────── */}
+      <div className="px-1 sm:px-2 md:px-3 lg:px-0 pb-16 w-full max-w-[2200px] mx-auto">
+       {/* ───────── Landing Panel (Home Only) ───────── */}
+{/* ───────── Landing Panel (Home Only) ───────── */}
+{isHome && (
+  <section className="w-full">
+    <div className="max-w-[1600px] mx-auto px-2 sm:px-3 md:px-4">
+
+      {/* Hero */}
+      <div className="bg-white border rounded-lg p-6 md:p-10 mb-4">
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
+          Learn Skills That Matter
+        </h1>
+        <p className="mt-3 text-gray-600 max-w-3xl">
+          Free, structured tutorials designed for students and professionals.
+          Learn step by step — from basics to advanced.
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/library"
+            className="bg-blue-600 text-white px-6 py-2 rounded-md font-semibold hover:opacity-90"
+          >
+            Browse Library
+          </Link>
+          <Link
+            href="/courses"
+            className="border border-gray-300 px-6 py-2 rounded-md font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            View Courses
+          </Link>
         </div>
       </div>
 
-      {/* ✅ Add top padding so content starts below fixed header */}
-      <div className="pt-[8rem] md:pt-[7rem]">
-        {isLandingPage ? (
-          <div className="px-4 md:px-12 py-10">
-            <div className="text-center">
-              <h1 className="text-3xl font-bold mb-4">Welcome to Sarmad Blog</h1>
-              <p className="text-gray-600">
-                Select a subject from the menu above to start exploring lessons.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex justify-between items-center px-4 py-2 bg-white shadow-sm sticky top-[7rem] z-40">
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                className="text-gray-700 focus:outline-none"
-              >
-                <MenuIcon className="w-6 h-6" />
-              </button>
-              <h2 className="text-lg font-semibold">Lessons</h2>
-            </div>
+      {/* Categories / Updates */}
+     {isLessonsLanding && (
+  <div className="bg-white border rounded-2xl p-6 md:p-10">
+    <h2 className="text-2xl font-bold mb-2">
+      Latest <span className="text-green-600">Updates</span>
+    </h2>
+    <p className="text-gray-600 mb-6">
+      Newly added and updated tutorials
+    </p>
 
-            {/* Mobile Sidebar */}
-            {mobileMenuOpen && (
-              <div className="fixed inset-0 z-40 flex">
-                <div
-                  className="fixed inset-0 bg-black bg-opacity-10"
-                  onClick={() => setMobileMenuOpen(false)}
-                ></div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+      {categories.map((cat) => (
+        <Link
+  key={cat.id}
+  href={`/lessons/${cat.id}`}
+  target="_blank"
+  className="bg-gray-50 hover:bg-white border rounded-xl p-5
+             shadow-sm hover:shadow-md transition text-left block"
+>
+  <h3 className="text-lg font-semibold text-blue-600">
+    {cat.name}
+  </h3>
+  <p className="mt-2 text-sm text-gray-600">
+    {cat.description}
+  </p>
+</Link>
 
-                <div className="relative z-50 w-64 bg-white shadow-lg p-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-lg font-semibold">Topics</h2>
-                    <button
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="text-gray-700"
-                    >
-                      <XIcon className="w-5 h-5" />
-                    </button>
-                  </div>
-                  <Sidebar selectedCategory={selectedCategory} />
-                </div>
-              </div>
-            )}
+        // <button
+        //   key={cat.id}
+        //   onClick={() => {
+        //   //  setActiveCourse(cat.id);
+        //     setSelectedCategory(cat.id);
+        //   }}
+        //   className="bg-gray-50 hover:bg-white border rounded-xl p-5
+        //              shadow-sm hover:shadow-md transition text-left"
+        // >
+        //   <h3 className="text-lg font-semibold text-blue-600">
+        //     {cat.name}
+        //   </h3>
 
-            {/* Main Layout */}
-            <div className="px-3 md:px-6 pb-20">
-<div className="grid grid-cols-1 md:grid-cols-[23rem_0.86fr_0.25fr] max-w-[100vw] py-6 gap-4">
-
-<aside className="hidden md:block">
-  <div className="sticky top-[8rem] max-h-[calc(100vh-9rem)] overflow-y-auto bg-white shadow-sm border border-gray-300 rounded-r-md p-4">
-    {/* 👇 Slider at the top */}
-    <div className="mb-4 h-48">
-      <Slider
-        slides={[
-          {
-            title: "Learn with Ease",
-            description: "Explore tutorials designed for simplicity.",
-            icon: <BookOpen className="w-8 h-8 text-blue-500" />,
-          },
-          {
-            title: "Master Your Skills",
-            description: "Advance your knowledge step by step.",
-            icon: <GraduationCap className="w-8 h-8 text-green-500" />,
-          },
-          {
-            title: "Practice with Code",
-            description: "Try live examples within lessons.",
-            icon: <Code className="w-8 h-8 text-purple-500" />,
-          },
-        ]}
-      />
+        //   <p className="mt-2 text-sm text-gray-600">
+        //     {cat.description}
+        //   </p>
+        // </button>
+      ))}
     </div>
-
-    {/* 👇 Lesson topics list (your existing Sidebar) */}
-    <Sidebar selectedCategory={selectedCategory} />
   </div>
-</aside>
+)}
+
+    </div>
+  </section>
+)}
 
 
-                <main className="bg-white shadow-sm border border-gray-300 rounded-md min-h-[70vh] p-6 mx-4 md:mx-8">
-                  <TableOfContents
-    items={[
-      { id: "step_one_research_and_plan_section", label: "Step One: Research and Plan" },
-      { id: "step_two_secure_funding_section", label: "Step Two: Secure Funding" },
-      { id: "step_three_register_your_business_section", label: "Step Three: Register Your Business" },
-      { id: "step_four_launch_your_business_section", label: "Step Four: Launch Your Business" },
-      { id: "step_five_establish_your_business_section", label: "Step Five: Establish Your Business" },
-      { id: "step_six_create_value_section", label: "Step Six: Create Value" },
-      { id: "tips_for_buying_an_established_business_section", label: "Tips for Buying an Established Business" },
-      { id: "ready_to_start_your_own_business_section", label: "Ready To Start Your Own Business?" },
-      { id: "frequently_asked_questions_faqs_section", label: "Frequently Asked Questions (FAQs)" },
-    ]}
-  />
-                  {children}
-
-                  {!isHomePage && (
-                    <div className="mt-6 border-t pt-6 bg-pink-50 rounded-xl p-4 shadow-sm">
-                      <h2 className="text-lg font-semibold text-gray-800 mb-3">
-                        We value your feedback
-                      </h2>
-                      <FeedbackForm />
-                    </div>
-                  )}
-                </main>
-
-                <aside
-                  className="hidden lg:block h-fit shadow-sm border border-gray-300 rounded-l-md"
-                  aria-hidden="true"
-                ></aside>
-              </div>
-            </div>
-          </>
-        )}
       </div>
-    </>
+    </div>
   );
 }

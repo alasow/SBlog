@@ -7,6 +7,11 @@
   background-color: #f0f9ff;
   font-style: normal;
 }
+html,
+body {
+  overflow-x: hidden;
+}
+
 
 pre {
   background-color: black !important;
@@ -19,5 +24,8 @@ pre {
 code {
   background: transparent !important;
   color: inherit !important;
+}
+.nav-link {
+  @apply text-gray-700 hover:text-blue-600 font-medium whitespace-nowrap;
 }
 
