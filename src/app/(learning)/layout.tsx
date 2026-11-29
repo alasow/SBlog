@@ -1,5 +1,7 @@
 import LayoutClientWrapper from "@/components/LayoutClientWrapper";
+import { auth } from "@/lib/auth-helper";
 
-export default function LearningLayout({ children }: { children: React.ReactNode }) {
-  return <LayoutClientWrapper>{children}</LayoutClientWrapper>;
+export default async function LearningLayout({ children }: { children: React.ReactNode }) {
+  const session = await auth();
+  return <LayoutClientWrapper initialRole={session?.user.role}>{children}</LayoutClientWrapper>;
 }

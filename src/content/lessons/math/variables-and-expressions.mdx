@@ -1,0 +1,43 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>Variables and Expressions</Heading>
+
+<Para>
+A variable is a symbol that can hold a value. An expression combines numbers,
+variables, and operations.
+</Para>
+
+> Expressions are like short mathematical sentences.
+
+---
+
+<Heading level={2}>What Is a Variable?</Heading>
+
+<CodeBlock code={`3n`} />
+
+<Note>
+In math, `3n` means `3 multiplied by n`.
+</Note>
+
+---
+
+<Heading level={2}>Expression Building Blocks</Heading>
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "Term", description: "A single part of an expression, such as 4x or 7." },
+    { srNo: 2, operator: "Coefficient", description: "The number multiplying a variable, such as 4 in 4x." },
+    { srNo: 3, operator: "Variable", description: "A changing or unknown value, such as x." },
+    { srNo: 4, operator: "Operator", description: "A symbol like +, -, *, or /." }
+  ]}
+/>
+
+<Tip>
+Read expressions from left to right, then identify terms before simplifying.
+</Tip>

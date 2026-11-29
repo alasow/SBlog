@@ -1,0 +1,46 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>Functions and Graphs</Heading>
+
+<Para>
+A function connects each input to exactly one output. Graphs help us see that
+relationship visually.
+</Para>
+
+> Think of a function as a machine: you give it an input, it returns an output.
+
+<CodeBlock code={`f(x) = 2x + 3
+f(4) = 2(4) + 3
+f(4) = 11`} />
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "x = 0", description: "f(x) = 3" },
+    { srNo: 2, operator: "x = 1", description: "f(x) = 5" },
+    { srNo: 3, operator: "x = 2", description: "f(x) = 7" },
+    { srNo: 4, operator: "x = 3", description: "f(x) = 9" }
+  ]}
+/>
+
+<Note>Each row gives one point on the graph, such as `(0, 3)`.</Note>
+<Tip>Before drawing a graph, create a table with at least three input values.</Tip>
+
+<QuizCard
+  quiz={{
+    title: "Functions and Graphs",
+    difficulty: "Medium",
+    duration: "12-15 min",
+    passScore: 70,
+    questions: 12,
+    description: "Practice evaluating functions and reading simple graph patterns.",
+    topics: ["Functions", "Inputs", "Outputs", "Graphs"],
+    learning: ["Evaluate functions", "Build tables", "Understand graph points"],
+    audience: "Students moving from equations to graphs"
+  }}
+/>

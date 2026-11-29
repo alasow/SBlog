@@ -23,22 +23,22 @@ export default function Para({ children, className, translations }: ParaProps) {
 
   return (
     <div
-      className={`font-roboto text-gray-800 dark:text-gray-200 mb-6 leading-relaxed ${className}`}
+      className={`mb-6 text-[16px] leading-8 text-slate-700 dark:text-gray-200 ${className}`}
     >
       {/* Original paragraph */}
       <div className={translationText ? "mb-6" : ""}>{children}</div>
 
       {/* Translated paragraph (stacked under label) */}
       {translationText && (
-        <div className="mt-1 pl-4 border-l-2 border-blue-400">
+        <div className="mt-3 rounded-r-lg border-l-4 border-emerald-400 bg-emerald-50/70 py-3 pl-4 pr-3">
           {/* Icon + T-blog */}
-          <div className="flex items-center gap-1 text-gold-500 text-xs -mt-1 mb-1">
+          <div className="mb-1 flex items-center gap-1 text-xs font-semibold text-emerald-700">
             <BookOpen size={14} />
             T-blog (Sarmad)
           </div>
 
           {/* Translation text (same font as original) */}
-          <div className="leading-relaxed">
+          <div className="leading-7 text-slate-700">
             {translationText}
           </div>
         </div>

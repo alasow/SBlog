@@ -14,21 +14,21 @@ type MDXTableProps = {
 
 export default function MDXTable({ rows, className }: MDXTableProps) {
   return (
-    <div className={`overflow-x-auto ${className || ""}`}>
-      <table className="min-w-full border border-gray-300 rounded-md text-left">
-        <thead className="bg-gray-100">
+    <div className={`my-6 overflow-x-auto rounded-xl border border-slate-200 shadow-sm ${className || ""}`}>
+      <table className="min-w-full text-left text-sm">
+        <thead className="bg-slate-900 text-white">
           <tr>
-            <th className="px-4 py-2 border-b">Sr.No.</th>
-            <th className="px-4 py-2 border-b">Operator & Description</th>
-            <th className="px-4 py-2 border-b">Meaning</th>
+            <th className="px-4 py-3 font-semibold">Sr.No.</th>
+            <th className="px-4 py-3 font-semibold">Operator & Description</th>
+            <th className="px-4 py-3 font-semibold">Meaning</th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.srNo} className="hover:bg-gray-50">
-              <td className="px-4 py-2 border-b">{row.srNo}</td>
-              <td className="px-4 py-2 border-b font-mono">{row.operator}</td>
-              <td className="px-4 py-2 border-b">{row.description}</td>
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {rows.map((row, index) => (
+            <tr key={`${row.srNo ?? "row"}-${index}`} className="hover:bg-emerald-50/50">
+              <td className="px-4 py-3 font-semibold text-slate-500">{row.srNo}</td>
+              <td className="px-4 py-3 font-mono font-semibold text-slate-900">{row.operator}</td>
+              <td className="px-4 py-3 leading-6 text-slate-700">{row.description}</td>
             </tr>
           ))}
         </tbody>

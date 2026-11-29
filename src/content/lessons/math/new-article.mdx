@@ -1,0 +1,33 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>BIG STEP</Heading>
+
+<Para>
+Write the lesson introduction here.
+</Para>
+
+<Tip>
+Add a useful learning tip for the student.
+</Tip>
+
+<Note>
+This is intresting
+</Note>
+
+<Tip>
+I like it.
+</Tip>
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "Cloud Computing", description: "It is business model that delivers computing resource" },
+    { srNo: 2, operator: "API", description: "Application Programming Interface" },
+    { srNo: 3, operator: "Blank", description: "Intentionally left blank" }
+  ]}
+/>

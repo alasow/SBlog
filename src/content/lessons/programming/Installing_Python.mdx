@@ -1,0 +1,100 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import QuizCard from "@/components/QuizCard";
+import PremiumGate from "@/components/PremiumGate";
+import { PaidBadge } from "@/components/PaidBadge";
+
+<Heading level={1}>Installing Python</Heading>
+
+<Para>
+Before writing Python programs, you need Python installed on your computer and a
+simple editor where you can save and run code.
+</Para>
+
+> Setup is part of learning. A clean setup saves many hours later.
+
+<Heading level={2}>Step 1: Download Python</Heading>
+
+<Para>
+Go to the official Python website and download the latest stable version for
+your operating system.
+</Para>
+
+<Note>
+On Windows, enable <strong>Add Python to PATH</strong> during installation. This
+lets you run Python from the terminal.
+</Note>
+
+<Heading level={2}>Step 2: Check the Installation</Heading>
+
+<Para>
+Open a terminal or command prompt and run:
+</Para>
+
+<CodeBlock language="bash">
+{`python --version`}
+</CodeBlock>
+
+<Tip>
+If your computer uses <code>python3</code> instead of <code>python</code>, run
+<code> python3 --version</code>.
+</Tip>
+
+<PremiumGate previewCount={2}>
+  <Heading level={2}>Step 3: Run Your First File <PaidBadge /></Heading>
+
+  <Para>
+  Create a file named <code>hello.py</code>, write a small program, and run it
+  from the terminal.
+  </Para>
+
+  <CodeBlock language="python">
+  {`print("Python is ready!")`}
+  </CodeBlock>
+
+  <CodeBlock language="bash">
+  {`python hello.py`}
+  </CodeBlock>
+
+  <Heading level={3}>Setup Checklist <PaidBadge /></Heading>
+
+  <Para>
+  A strong beginner setup includes Python, a code editor, a terminal, and a
+  dedicated folder where all practice files are stored.
+  </Para>
+
+  <Heading level={3}>Premium Troubleshooting Checklist <PaidBadge /></Heading>
+
+  <Para>
+  If Python does not run, check the command name, PATH settings, installation
+  location, and whether your terminal was opened before installation completed.
+  </Para>
+
+  <CodeBlock language="bash">
+  {`where python
+python --version
+python -m pip --version`}
+  </CodeBlock>
+
+  <Tip>
+  Restart the terminal after installing Python. Many setup problems disappear
+  after the environment refreshes.
+  </Tip>
+</PremiumGate>
+
+<QuizCard
+  quiz={{
+    title: "Installing Python",
+    difficulty: "Easy",
+    duration: "8-12 min",
+    passScore: 70,
+    questions: 10,
+    description: "Check your understanding of Python installation, version checks, and first-file setup.",
+    topics: ["Python installation", "PATH", "Version checks", "Running files"],
+    learning: ["Install Python safely", "Check the installed version", "Run a Python file from the terminal"],
+    audience: "Students preparing their Python environment"
+  }}
+/>

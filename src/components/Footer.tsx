@@ -1,24 +1,36 @@
-// src/components/Footer.tsx
 import Link from "next/link";
+import SarmadLogo from "@/components/SarmadLogo";
+
+const footerLinks = [
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy", label: "Privacy" },
+];
+
 export default function Footer() {
   return (
-<footer className="fixed bottom-0 left-0 w-full bg-black text-white py-4 z-50 shadow-inner relative">
-      {/* Centered copyright */}
-      <p className="text-sm text-center">
-        &copy; {new Date().getFullYear()} Sarmad Blog. All rights reserved.
-      </p>
+    <footer className="w-full bg-[#20256f] px-5 py-2 text-white sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-2 sm:min-h-9 sm:flex-row sm:justify-between sm:gap-5">
+        <div className="flex items-center">
+          <SarmadLogo variant="dark" small />
+        </div>
 
-      {/* Right side links */}
-      <div className="absolute right-6 top-1/2 transform -translate-y-1/2 flex gap-6 min-w-[180px]">
-        <Link href="/about" className="hover:text-white whitespace-nowrap">About</Link>
-        <Link href="/contact" className="hover:text-white whitespace-nowrap">Contact</Link>
-        <Link href="/privacy" className="hover:text-white whitespace-nowrap">Privacy Policy</Link>
+        <p className="order-3 text-center text-xs text-white/70 sm:order-none">
+          &copy; {new Date().getFullYear()} Sarmad. All rights reserved.
+        </p>
+
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs">
+          {footerLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap text-white/80 transition hover:text-[#ffd84d] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
-
-
-
-
-
   );
 }

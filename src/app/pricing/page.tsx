@@ -1,10 +1,17 @@
+"use client";
+
 import MarketingLayout from "@/components/MarketingLayout";
 import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function PricingPage() {
+  const router = useRouter();
+
   const plans = [
     {
       name: "Monthly",
+      code: "premium_monthly",
+      priceCents: 1900,
       desc: "Best for gaining a new skill",
       oldPrice: "$24",
       price: "$19",
@@ -20,6 +27,8 @@ export default function PricingPage() {
     },
     {
       name: "1 Year",
+      code: "premium_yearly",
+      priceCents: 10800,
       desc: "Best for building a portfolio",
       oldPrice: "$288",
       price: "$108",
@@ -37,6 +46,8 @@ export default function PricingPage() {
     },
     {
       name: "Lifetime",
+      code: "premium_lifetime",
+      priceCents: 14900,
       desc: "Best for serious coders",
       oldPrice: "$499",
       price: "$149",
@@ -52,12 +63,38 @@ export default function PricingPage() {
     },
   ];
 
+  async function handlePayment(planCode: string) {
+    try {
+      const res = await fetch("/api/payments/evc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planCode,
+          phone: "252615207039", // 🔁 simulated EVC number
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        alert("❌ Payment failed. Please try again.");
+        return;
+      }
+
+      // ✅ Payment success
+      router.push("/lessons");
+    } catch (err) {
+      console.error(err);
+      alert("⚠️ Something went wrong");
+    }
+  }
+
   return (
     <MarketingLayout>
       {/* Header */}
       <div className="text-center mb-12 px-4">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">
-          For You,Best Choices.
+          For You, Best Choices.
         </h1>
         <p className="text-gray-700 max-w-2xl mx-auto">
           All of our plans unlock the full power with no hidden upgrades.
@@ -68,7 +105,7 @@ export default function PricingPage() {
       <div className="flex flex-wrap justify-center gap-6 max-w-7xl mx-auto px-4">
         {plans.map((plan, i) => (
           <div
-            key={i}
+            key={plan.code}
             className={`relative flex flex-col p-8 rounded-2xl border shadow-md
               bg-white min-w-[320px] w-full sm:w-[360px] md:w-[300px] lg:w-[320px] xl:w-[360px]
               transition
@@ -112,8 +149,8 @@ export default function PricingPage() {
 
             {/* Features */}
             <ul className="flex-1 space-y-2 mb-6 text-base text-gray-800">
-              {plan.features.map((feature, j) => (
-                <li key={j} className="flex items-center gap-2">
+              {plan.features.map((feature) => (
+                <li key={feature} className="flex items-center gap-2">
                   <Check className="text-green-600 w-5 h-5" />
                   {feature}
                 </li>
@@ -122,6 +159,7 @@ export default function PricingPage() {
 
             {/* CTA Button */}
             <button
+              onClick={() => handlePayment(plan.code)}
               className={`w-full py-3 rounded-xl text-lg font-medium transition
                 ${
                   plan.highlighted

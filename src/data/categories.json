@@ -3,18 +3,40 @@
     "id": "math",
     "name": "Mathematics",
     "slug": "mathematics",
-    "description": "Explore math topics from beginner to advanced."
+    "description": "Explore math topics from beginner to advanced.",
+    "course_category": "Education",
+    "subject": "Mathematics"
   },
   {
     "id": "programming",
     "name": "Programming",
     "slug": "programming",
-    "description": "Learn programming concepts in depth."
+    "description": "Learn programming concepts in depth.",
+    "course_category": "Technology",
+    "subject": "Programming"
   },
-    {
+  {
     "id": "Python",
     "name": "Python_Introduction",
-    "slug": "programming",
-    "description": "Learn python programming concepts in depth."
+    "slug": "python-introduction",
+    "description": "Learn python programming concepts in depth.",
+    "course_category": "Technology",
+    "subject": "Programming"
+  },
+  {
+    "id": "cloud",
+    "name": "Cloud Computing",
+    "slug": "cloud-basics",
+    "description": "Cloud computing is a new emerging technology that brings resource and tools in one place.",
+    "course_category": "Technology",
+    "subject": "Cloud"
+  },
+  {
+    "id": "newcourse",
+    "name": "Mysql",
+    "slug": "mysql-db",
+    "description": "Course description.",
+    "course_category": "Databases",
+    "subject": "Mysql"
   }
 ]

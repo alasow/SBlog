@@ -1,11 +1,46 @@
 [
   {
+    "id": "new-article",
+    "title": "New Article",
+    "slug": "new-article",
+    "category_id": "cloud",
+    "content": "Short article summary for lessons.json.",
+    "order": 1,
+    "group": "Basics",
+    "article_category": "Basics",
+    "authors": [
+      "Sarmad Team"
+    ]
+  },
+  {
+    "id": "functions",
+    "title": "Functions and Graphs",
+    "slug": "functions-and-graphs",
+    "category_id": "math",
+    "content": "Functions map inputs to outputs and are visualized using graphs.",
+    "order": 5,
+    "group": "Advanced"
+  },
+  {
+    "id": "addition-example",
+    "title": "Addition",
+    "slug": "addition-example",
+    "category_id": "math",
+    "content": "Learn addition by joining groups, reading examples, and trying simple practice questions.",
+    "order": 1,
+    "group": "Basics",
+    "article_category": "Basics",
+    "authors": [
+      "Sarmad Team"
+    ]
+  },
+  {
     "id": "algebra-basics",
     "title": "Algebra Basics",
     "slug": "algebra-basics",
     "category_id": "math",
     "content": "Algebra is a branch of mathematics dealing with symbols and the rules for manipulating those symbols.",
-    "order": 1,
+    "order": 2,
     "group": "Basics"
   },
   {
@@ -14,37 +49,8 @@
     "slug": "variables-and-expressions",
     "category_id": "math",
     "content": "Variables represent unknown values in mathematical expressions.",
-    "order": 2,
-     "group": "Basics"
-  },
-  
-  {
-    "id": "intro-to-programming",
-    "title": "What is Programming ?",
-    "slug": "Introduction",
-    "category_id": "programming",
-    "content": "Programming is the process of giving instructions to a computer to perform a specific task.",
-    "order": 1,
-    "group": "Python Basics"
-  }
-,
-  {
-    "id": "Installing Python",
-    "title": "Installing Python!",
-    "slug": "Installing_Python",
-    "category_id": "programming",
-    "content": "Operators are used to perform operations on variables and values. In the example below, we use the + operator to add together two values.",
-    "order": 1,
-    "group": "Python Basics"
-  },
-  {
-    "id": "Variables & Data Types",
-    "title": "Variables & Data Types!",
-    "slug": "Variables_Data_Types",
-    "category_id": "programming",
-    "content": "Operators are used to perform operations on variables and values. In the example below, we use the + operator to add together two values.",
-    "order": 1,
-    "group": "Python Basics"
+    "order": 3,
+    "group": "Basics"
   },
   {
     "id": "control-structures",
@@ -65,15 +71,6 @@
     "group": "Intermediate"
   },
   {
-    "id": "functions",
-    "title": "Functions and Graphs",
-    "slug": "functions-and-graphs",
-    "category_id": "math",
-    "content": "Functions map inputs to outputs and are visualized using graphs.",
-    "order": 5,
-    "group": "Advanced"
-  },
-  {
     "id": "equations-solving",
     "title": "Solving Equations",
     "slug": "solving-equations",
@@ -81,5 +78,63 @@
     "content": "Learn various strategies to solve linear and quadratic equations.",
     "order": 6,
     "group": "Problem Solving"
+  },
+  {
+    "id": "intro-to-programming",
+    "title": "What is Programming ?",
+    "slug": "Introduction",
+    "category_id": "programming",
+    "content": "Programming is the process of giving instructions to a computer to perform a specific task kkk.",
+    "order": 1,
+    "group": "Python Basics",
+    "article_category": "Python Basics",
+    "authors": [
+      "Sarmad Team"
+    ]
+  },
+  {
+    "id": "Installing Python",
+    "title": "Installing Python!",
+    "slug": "Installing_Python",
+    "category_id": "programming",
+    "content": "Install Python, check your version, and run your first Python program.",
+    "order": 2,
+    "group": "Python Basics"
+  },
+  {
+    "id": "Variables & Data Types",
+    "title": "Variables & Data Types!",
+    "slug": "Variables_Data_Types",
+    "category_id": "programming",
+    "content": "Learn how Python stores values with variables and common data types.",
+    "order": 3,
+    "group": "Python Basics"
+  },
+  {
+    "id": "python-introduction-overview",
+    "title": "What is Python?",
+    "slug": "Introduction",
+    "category_id": "Python",
+    "content": "Python is a beginner-friendly programming language used for web development, automation, data analysis, and artificial intelligence.",
+    "order": 1,
+    "group": "Python Introduction"
+  },
+  {
+    "id": "python-introduction-install",
+    "title": "Installing Python",
+    "slug": "Installing_Python",
+    "category_id": "Python",
+    "content": "Install Python, check your version, and run your first Python program.",
+    "order": 2,
+    "group": "Python Introduction"
+  },
+  {
+    "id": "python-introduction-variables",
+    "title": "Variables and Data Types",
+    "slug": "Variables_Data_Types",
+    "category_id": "Python",
+    "content": "Learn how Python stores values with variables and common data types.",
+    "order": 3,
+    "group": "Python Introduction"
   }
 ]

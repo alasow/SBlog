@@ -1,0 +1,76 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>Algebra Basics22</Heading>
+
+<Para>
+Algebra is the language of patterns. Instead of working only with numbers, we
+use letters like <strong>x</strong> and <strong>y</strong> to represent values
+that can change or values we want to discover.
+</Para>
+
+> A variable is not a mystery. It is simply a placeholder for a value.
+
+<Note>
+In algebra, the goal is often to keep both sides of an equation balanced while
+finding the unknown value.
+</Note>
+
+---
+
+<Heading level={2}>Core Ideas</Heading>
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "Variable", description: "A symbol that represents a value, such as x or y." },
+    { srNo: 2, operator: "Constant", description: "A fixed number, such as 4, 12, or -3." },
+    { srNo: 3, operator: "Expression", description: "A mathematical phrase, such as 2x + 5." },
+    { srNo: 4, operator: "Equation", description: "A statement that two expressions are equal, such as 2x + 5 = 15." }
+  ]}
+/>
+
+---
+
+<Heading level={2}>Example: Find x</Heading>
+
+<CodeBlock code={`2x + 5 = 15
+2x = 15 - 5
+2x = 10
+x = 10 / 2
+x = 5`} />
+
+<Tip>
+Whatever you do to one side of an equation, do the same to the other side.
+</Tip>
+
+---
+
+<Heading level={2}>Practice</Heading>
+
+1. `x + 7 = 12`
+2. `3x = 18`
+3. `4x - 2 = 14`
+
+<CodeBlock code={`Answers:
+1. x = 5
+2. x = 6
+3. x = 4`} />
+
+<QuizCard
+  quiz={{
+    title: "Algebra Basics Check",
+    difficulty: "Easy",
+    duration: "8-12 min",
+    passScore: 70,
+    questions: 10,
+    description: "Check your understanding of variables, constants, expressions, and equations.",
+    topics: ["Variables", "Expressions", "Equations"],
+    learning: ["Identify variables", "Understand equations", "Solve simple equations"],
+    audience: "Students starting algebra"
+  }}
+/>

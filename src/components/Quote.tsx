@@ -18,30 +18,13 @@ export function Quote({
 
   return (
     <blockquote
-      style={{
-        fontStyle: "italic",
-        borderLeft: `4px solid ${visible ? "#0a7a0a" : "transparent"}`, // green fade
-        margin: "16px 0",
-        paddingLeft: "10px",
-        color: "#555",
-        position: "relative",
-        transition: "border-color 1s ease-in",
-        borderRadius: 4,
-      }}
+      className={`my-6 rounded-r-xl border-l-4 bg-slate-50 px-5 py-4 text-[16px] italic leading-8 text-slate-700 transition-colors duration-700 ${
+        visible ? "border-emerald-500" : "border-transparent"
+      }`}
     >
       {children}
       {translation && (
-        <div
-          style={{
-            marginTop: "0",
-            fontSize: "0.85rem",
-            color: "#888",
-            fontStyle: "normal",
-            paddingLeft: "12px",
-            transform: "translateX(-2px)",
-            lineHeight: 1,
-          }}
-        >
+        <div className="mt-3 border-l border-slate-300 pl-3 text-sm not-italic leading-6 text-slate-500">
           &quot;{translation}&quot;
         </div>
       )}

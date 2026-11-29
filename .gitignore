@@ -30,8 +30,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-#.env*
+# env files and secrets
+.env*
+!.env.example
+!.env.sarmad.example
+
+# database exports and local logs
+*.dump
+*.dump.gz
+*.sql
+*.sql.gz
+*.log
 
 # vercel
 .vercel

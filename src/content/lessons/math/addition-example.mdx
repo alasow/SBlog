@@ -1,0 +1,61 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { ConceptBox, ExampleBox, TryIt } from "@/components/lessons/MathLessonBlocks";
+
+<Heading level={1}>Addition</Heading>
+
+<ConceptBox>
+Addition means joining two or more groups together to make one new total.
+</ConceptBox>
+
+<Para>
+For example, if we have 2 balls and then get 3 more balls, we can count all the
+balls together.
+</Para>
+
+<div className="my-6 flex flex-wrap items-center justify-center gap-4 rounded-lg bg-sky-50 p-5 text-4xl font-black text-slate-800">
+  <span className="flex gap-1">
+    <span className="h-10 w-10 rounded-full bg-red-400 shadow-sm"></span>
+    <span className="h-10 w-10 rounded-full bg-red-400 shadow-sm"></span>
+  </span>
+  <span className="text-blue-600">+</span>
+  <span className="flex gap-1">
+    <span className="h-10 w-10 rounded-full bg-blue-500 shadow-sm"></span>
+    <span className="h-10 w-10 rounded-full bg-blue-500 shadow-sm"></span>
+    <span className="h-10 w-10 rounded-full bg-blue-500 shadow-sm"></span>
+  </span>
+  <span className="text-slate-500">=</span>
+  <span className="text-blue-600">5</span>
+</div>
+
+<ExampleBox title="Example: 2 + 3">
+2 + 3 = 5
+</ExampleBox>
+
+<Para>
+We say this in words as: <strong>two plus three equals five</strong>.
+</Para>
+
+<TryIt question="4 + 3 = ?" answer="7">
+Answer: 7
+</TryIt>
+
+<Heading level={2}>Adding Zero</Heading>
+
+<ConceptBox title="Important Idea">
+Adding zero does not change the number, because zero means nothing was added.
+</ConceptBox>
+
+<ExampleBox title="Example: 5 + 0">
+5 + 0 = 5
+</ExampleBox>
+
+<Heading level={2}>Swapping Places</Heading>
+
+<Para>
+In addition, swapping the numbers gives the same total.
+</Para>
+
+<ExampleBox title="Example">
+3 + 2 = 5 and 2 + 3 = 5
+</ExampleBox>

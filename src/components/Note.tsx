@@ -1,16 +1,8 @@
 export function Note({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        margin: "12px 20px",  // vertical margin + horizontal padding from edges
-        padding: "10px",
-        background: "#fff3cd",
-        borderLeft: "4px solid #ffecb5",
-        borderRadius: "6px",
-        boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-      }}
-    >
-      <strong>Note: </strong> {children}
+    <div className="my-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[15px] leading-7 text-amber-950 shadow-sm">
+      <strong className="mr-1 font-bold text-amber-800">Note:</strong>
+      {children}
     </div>
   );
 }

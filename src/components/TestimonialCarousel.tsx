@@ -34,6 +34,10 @@ export default function TestimonialCarousel() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  useEffect(() => {
+    setCurrentSlide(0);
+  }, [perSlide]);
+
   // Generate slides dynamically
   const slides = [];
   for (let i = 0; i < testimonials.length; i += perSlide) {
@@ -53,7 +57,7 @@ export default function TestimonialCarousel() {
 
   // Looping reset
   useEffect(() => {
-    if (currentSlide === slides.length) {
+    if (currentSlide >= slides.length) {
       const timeout = setTimeout(() => {
         setIsTransitioning(false);
         setCurrentSlide(0);
@@ -63,55 +67,73 @@ export default function TestimonialCarousel() {
   }, [currentSlide, slides.length]);
 
   return (
-    <section className="bg-white py-16 text-center overflow-hidden relative">
-      <h2 className="text-3xl font-bold mb-10 text-gray-900">What Students Say</h2>
+    <section
+      className="relative overflow-hidden bg-white py-12 sm:py-14"
+      aria-roledescription="carousel"
+      aria-label="What Students Say"
+    >
+      <div className="mx-auto mb-7 max-w-6xl px-5 sm:mb-8 sm:px-8 lg:px-10">
+        <p className="text-sm font-semibold text-[#373dbb]">Learner stories</p>
+        <h2 className="mt-1 text-2xl font-semibold text-[#0f172a] sm:text-[28px]">
+          What Students Say
+        </h2>
+      </div>
 
       <div
-        className="flex justify-center overflow-hidden"
+        className="mx-auto max-w-6xl overflow-hidden"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
+        onFocusCapture={() => setIsPaused(true)}
+        onBlurCapture={() => setIsPaused(false)}
       >
         <div
           ref={slideRef}
-          className={`flex ${isTransitioning ? "transition-transform duration-[1500ms] ease-in-out" : ""}`}
+          className={`flex ${isTransitioning ? "transition-transform duration-[1500ms] ease-in-out motion-reduce:transition-none" : ""}`}
           style={{
-            transform: `translateX(-${currentSlide * 100}%)`,
+            transform: `translateX(-${(currentSlide * 100) / extendedSlides.length}%)`,
             width: `${extendedSlides.length * 100}%`,
           }}
+          aria-live="off"
         >
           {extendedSlides.map((group, i) => (
             <div
-              key={i}
-              className={`flex justify-center gap-6 w-full flex-shrink-0 px-4`}
+              key={`${i}-${group[0]?.name ?? "empty"}`}
+              className="flex shrink-0 justify-center gap-4 px-4 sm:gap-5"
+              style={{ width: `${100 / extendedSlides.length}%` }}
+              aria-hidden={i >= slides.length}
             >
               {group.map((t, j) => (
-                <div
-                  key={j}
-                  className="bg-gray-50 w-full sm:w-80 rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col items-center hover:shadow-xl hover:-translate-y-1 transition-transform duration-500"
+                <article
+                  key={`${t.name}-${j}`}
+                  className="flex min-w-0 flex-1 max-w-[400px] flex-col rounded-lg border border-[#e2e8f0] bg-[#f8faff] p-5 text-left shadow-sm transition-shadow duration-300 hover:shadow-md sm:p-6"
                 >
-                  <img
-                    src={t.img}
-                    alt={t.name}
-                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-full mb-4 shadow-lg object-cover"
-                  />
-                  <h5 className="text-lg font-semibold">{t.name}</h5>
-                  <p className="text-gray-500 mb-2">{t.role}</p>
-                  <p className="text-gray-600 italic mb-4 text-sm sm:text-base leading-relaxed">
-                    <FaQuoteLeft className="inline text-purple-400 mr-2" />
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={t.img}
+                      alt=""
+                      className="h-12 w-12 shrink-0 rounded-full border border-white object-cover shadow-sm"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-semibold text-[#0f172a]">{t.name}</h3>
+                      <p className="mt-0.5 text-xs text-slate-500">{t.role}</p>
+                    </div>
+                    <FaQuoteLeft className="ml-auto h-4 w-4 shrink-0 text-[#373dbb]/40" aria-hidden="true" />
+                  </div>
+                  <blockquote className="mt-4 flex-1 text-sm leading-6 text-slate-600">
                     {t.text}
-                  </p>
-                  <div className="flex justify-center text-yellow-400">
+                  </blockquote>
+                  <div className="mt-4 flex text-[#f59e0b]" aria-label={`${t.stars} out of 5 stars`}>
                     {Array.from({ length: 5 }).map((_, k) =>
                       k + 1 <= t.stars ? (
-                        <FaStar key={k} className="mx-0.5" />
+                        <FaStar key={k} className="mr-1" aria-hidden="true" />
                       ) : t.stars - k === 0.5 ? (
-                        <FaStarHalfAlt key={k} className="mx-0.5" />
+                        <FaStarHalfAlt key={k} className="mr-1" aria-hidden="true" />
                       ) : (
-                        <FaStar key={k} className="mx-0.5 text-gray-300" />
+                        <FaStar key={k} className="mr-1 text-slate-300" aria-hidden="true" />
                       )
                     )}
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           ))}

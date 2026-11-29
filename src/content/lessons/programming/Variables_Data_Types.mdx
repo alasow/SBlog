@@ -1,0 +1,115 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
+import PremiumGate from "@/components/PremiumGate";
+import { PaidBadge } from "@/components/PaidBadge";
+
+<Heading level={1}>Python Variables and Data Types</Heading>
+
+<Para>
+A variable is a name that stores a value. Data types describe what kind of value
+is stored, such as text, numbers, or true-or-false answers.
+</Para>
+
+> Variables give names to information so your program can remember and reuse it.
+
+<Heading level={2}>Creating Variables</Heading>
+
+<CodeBlock language="python">
+{`student_name = "Amina"
+age = 18
+is_enrolled = True`}
+</CodeBlock>
+
+<Note>
+Python decides the type automatically from the value you assign.
+</Note>
+
+<Heading level={2}>Common Data Types</Heading>
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "str", description: 'Text, such as "Amina".' },
+    { srNo: 2, operator: "int", description: "Whole numbers, such as 18." },
+    { srNo: 3, operator: "float", description: "Decimal numbers, such as 9.5." },
+    { srNo: 4, operator: "bool", description: "True-or-false values, such as True." },
+  ]}
+/>
+
+<Heading level={2}>Check a Type</Heading>
+
+<CodeBlock language="python">
+{`score = 95
+print(type(score))`}
+</CodeBlock>
+
+<Tip>
+Choose variable names that explain the value, such as
+<code> total_price</code> instead of <code>x</code>.
+</Tip>
+
+<PremiumGate previewCount={2}>
+  <Heading level={2}>Type Conversion <PaidBadge /></Heading>
+
+  <Para>
+  Sometimes input arrives as text and must be converted before calculation.
+  </Para>
+
+  <CodeBlock language="python">
+  {`age_text = "18"
+age = int(age_text)
+print(age + 1)`}
+  </CodeBlock>
+
+  <Heading level={3}>Variable Naming <PaidBadge /></Heading>
+
+  <Para>
+  Use lowercase words separated by underscores. This style is common in Python
+  and keeps code easy to read.
+  </Para>
+
+  <CodeBlock language="python">
+  {`course_title = "Python Introduction"
+lesson_count = 12
+completion_rate = 0.75`}
+  </CodeBlock>
+
+  <Heading level={3}>Premium Practice: Student Profile <PaidBadge /></Heading>
+
+  <Para>
+  Create variables for a student profile, then print a short sentence using
+  those values.
+  </Para>
+
+  <CodeBlock language="python">
+  {`name = "Hassan"
+course = "Python"
+progress = 60
+
+print(name + " is studying " + course)
+print("Progress:", progress, "%")`}
+  </CodeBlock>
+
+  <Note>
+  Mixing text and numbers requires care. Use commas in <code>print()</code> or
+  convert numbers to strings before joining them.
+  </Note>
+</PremiumGate>
+
+<QuizCard
+  quiz={{
+    title: "Variables and Data Types",
+    difficulty: "Easy",
+    duration: "10 min",
+    passScore: 70,
+    questions: 12,
+    description: "Practice identifying Python variables, strings, numbers, booleans, and simple type conversion.",
+    topics: ["Variables", "Strings", "Integers", "Floats", "Booleans"],
+    learning: ["Create variables", "Recognize common data types", "Use clear variable names"],
+    audience: "Students learning Python fundamentals"
+  }}
+/>

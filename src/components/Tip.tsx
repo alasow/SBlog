@@ -1,16 +1,8 @@
 export function Tip({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        margin: "12px 20px",  // vertical margin + horizontal padding from edges
-        padding: "10px",
-        background: "#d0f0fd",
-        borderLeft: "4px solid #0caadc",
-        borderRadius: "6px",
-        boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
-      }}
-    >
-      <strong>Tip: </strong> {children}
+    <div className="my-5 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-[15px] leading-7 text-sky-950 shadow-sm">
+      <strong className="mr-1 font-bold text-sky-800">Tip:</strong>
+      {children}
     </div>
   );
 }

@@ -1,0 +1,38 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>Solving Equations</Heading>
+
+<Para>
+Solving an equation means finding the value that makes the statement true.
+The best strategy is to isolate the variable step by step.
+</Para>
+
+> Solve slowly. One clean step is better than three confusing shortcuts.
+
+<CodeBlock code={`3x + 4 = 19
+3x = 19 - 4
+3x = 15
+x = 15 / 3
+x = 5`} />
+
+<Note>The inverse of addition is subtraction. The inverse of multiplication is division.</Note>
+<Tip>Checking your answer is how you catch small mistakes before moving on.</Tip>
+
+<QuizCard
+  quiz={{
+    title: "Solving Equations",
+    difficulty: "Medium",
+    duration: "15 min",
+    passScore: 70,
+    questions: 15,
+    description: "Practice solving one-step and two-step equations with checks.",
+    topics: ["Inverse operations", "One-step equations", "Two-step equations"],
+    learning: ["Isolate variables", "Use inverse operations", "Check solutions"],
+    audience: "Students building equation-solving confidence"
+  }}
+/>

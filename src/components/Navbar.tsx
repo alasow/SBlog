@@ -18,6 +18,16 @@ export default function Navbar() {
           </Link>
         </li>
         <li>
+          <Link href="/courses" className="hover:underline">
+            Courses
+          </Link>
+        </li>
+        <li>
+          <Link href="/my-courses" className="hover:underline">
+            My Courses
+          </Link>
+        </li>
+        <li>
           <Link href="/quizzes" className="hover:underline">
             Quizzes
           </Link>

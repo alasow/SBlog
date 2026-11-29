@@ -13,12 +13,11 @@ import { NextResponse } from "next/server";
 export const dynamic = 'force-dynamic'; // Ensure dynamic handling
 
 export async function GET(
-  request: Request,
-  { params }: { params: { slug: string } }
+  _request: Request,
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
-    // Explicitly await the params
-    const { slug } = await Promise.resolve(params);
+    const { slug } = await params;
     
     const lessonsDir = path.join(process.cwd(), "src", "content", "lessons");
     const filePath = path.join(lessonsDir, `${slug}.mdx`);

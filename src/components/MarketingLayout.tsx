@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import SarmadLogo from "@/components/SarmadLogo";
 
 export default function MarketingLayout({
   children,
+  fullWidthContent = false,
 }: {
   children: React.ReactNode;
+  fullWidthContent?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -32,33 +35,26 @@ export default function MarketingLayout({
   return (
     <div className="min-h-screen bg-[#f8faff] flex flex-col">
       {/* Top Navigation */}
-      <nav className="bg-white shadow-md sticky top-0 z-50" ref={menuRef}>
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          
-          {/* Logo – never wrap */}
-          <Link
-            href="/"
-            className="text-2xl font-bold text-blue-600 hover:text-blue-800 whitespace-nowrap"
-          >
-            Sarmad Platform
-          </Link>
+      <nav className="sticky top-0 z-50 bg-[#373dbb] shadow-sm" ref={menuRef}>
+        <div className="mx-auto flex min-h-[62px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8 lg:px-10">
+          <SarmadLogo variant="dark" />
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-6">
-            <Link href="/lessons" className="nav-link">Lessons</Link>
-            <Link href="/pricing" className="nav-link">Pricing</Link>
-            <Link href="/about" className="nav-link">About</Link>
-            <Link href="/signin" className="nav-link font-semibold">
+          <div className="hidden h-10 items-center gap-6 md:flex">
+            <Link href="/pricing" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white/90 hover:text-white">Pricing</Link>
+            <Link href="/about" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white/90 hover:text-white">About</Link>
+            <Link href="/login" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white hover:text-white">
               Sign In
             </Link>
+            <Link href="/courses" className="inline-flex min-h-9 items-center whitespace-nowrap rounded bg-white px-3.5 text-[13px] font-semibold text-[#373dbb] transition-colors hover:bg-[#eef0ff]">Get started</Link>
           </div>
 
           {/* Mobile Right Section */}
           <div className="md:hidden flex items-center gap-4">
             {/* Sign In always visible */}
             <Link
-              href="/signin"
-              className="text-gray-700 hover:text-blue-600 font-medium whitespace-nowrap"
+              href="/login"
+              className="font-medium whitespace-nowrap text-white"
             >
               Sign In
             </Link>
@@ -66,10 +62,11 @@ export default function MarketingLayout({
             {/* Hamburger */}
            <button
   onClick={() => setOpen((prev) => !prev)}
-  className="text-gray-800"
-  aria-label="Toggle menu"
+  className="rounded-md p-1 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+  aria-label={open ? "Close menu" : "Open menu"}
+  aria-expanded={open}
+  aria-controls="marketing-mobile-menu"
 >
-
               {open ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
@@ -78,33 +75,30 @@ export default function MarketingLayout({
         {/* Mobile Dropdown */}
        
 {open && (
-  <div className="md:hidden bg-white border-t shadow-md">
+  <div id="marketing-mobile-menu" className="relative z-10 border-t border-white/15 bg-[#eef0ff] shadow-md md:hidden">
     <div className="flex flex-col px-6 py-4 space-y-4">
       <Link
-        href="/lessons"
-        className="text-gray-800 font-medium hover:text-blue-600"
-      >
-        Lessons
-      </Link>
-      <Link
         href="/pricing"
-        className="text-gray-800 font-medium hover:text-blue-600"
+        onClick={() => setOpen(false)}
+        className="font-medium text-slate-800 hover:text-[#373dbb]"
       >
         Pricing
       </Link>
       <Link
         href="/about"
-        className="text-gray-800 font-medium hover:text-blue-600"
+        onClick={() => setOpen(false)}
+        className="font-medium text-slate-800 hover:text-[#373dbb]"
       >
         About
       </Link>
+      <Link href="/courses" onClick={() => setOpen(false)} className="inline-flex min-h-10 items-center justify-center rounded bg-[#373dbb] px-4 text-sm font-semibold text-white hover:bg-[#2e34a4]">Get started</Link>
     </div>
   </div>
 )}
       </nav>
 
       {/* Page Content */}
-      <main className="flex-grow flex flex-col items-center justify-center px-6 py-12">
+      <main className={fullWidthContent ? "w-full flex-1" : "flex-grow flex flex-col items-center justify-center px-6 py-12"}>
         {children}
       </main>
     </div>

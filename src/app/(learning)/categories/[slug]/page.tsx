@@ -9,9 +9,9 @@ const categories = rawCategories as Category[];
 const lessons = rawLessons as Lesson[];
 
 type Props = {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 };
 
 export async function generateStaticParams() {
@@ -21,8 +21,7 @@ export async function generateStaticParams() {
 }
 
 export default async function CategoryPage({ params }: Props) {
-  // Explicitly await the params to satisfy Next.js
-  const { slug } = await Promise.resolve(params);
+  const { slug } = await params;
 
   const category = categories.find((c) => c.slug === slug);
   if (!category) return notFound();

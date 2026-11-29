@@ -1,75 +1,41 @@
 import lessons from "@/data/lessons.json";
-import Sidebar from "@/components/Sidebar";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { redirect, notFound } from "next/navigation";
 
-<<<<<<< HEAD
-export default function CategoryPage({
-  params,
-}: {
-  params: { category: string };
-}) {
-  const { category } = params;
-=======
+type Lesson = (typeof lessons)[number];
+
+function sortLikeSidebar(categoryLessons: Lesson[]) {
+  const groupOrder = new Map<string, number>();
+
+  for (const lesson of [...categoryLessons].sort((a, b) => {
+    if (a.order !== b.order) return a.order - b.order;
+    return a.title.localeCompare(b.title);
+  })) {
+    if (!groupOrder.has(lesson.group)) {
+      groupOrder.set(lesson.group, groupOrder.size);
+    }
+  }
+
+  return [...categoryLessons].sort((a, b) => {
+    const groupCompare = (groupOrder.get(a.group) ?? 0) - (groupOrder.get(b.group) ?? 0);
+    if (groupCompare !== 0) return groupCompare;
+    if (a.order !== b.order) return a.order - b.order;
+    return a.title.localeCompare(b.title);
+  });
+}
+
 export default async function CategoryPage({
   params,
 }: {
   params: Promise<{ category: string }>;
 }) {
-  // ✅ THIS LINE FIXES THE ERROR
   const { category } = await params;
->>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
 
-  const categoryLessons = lessons
-    .filter((l) => l.category_id === category)
-    .sort((a, b) => a.order - b.order);
+  const categoryLessons = lessons.filter((l) => l.category_id === category);
+  const orderedLessons = sortLikeSidebar(categoryLessons);
 
-  if (!categoryLessons.length) return notFound();
+  if (!orderedLessons.length) {
+    notFound();
+  }
 
-  const firstLesson = categoryLessons[0];
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6">
-<<<<<<< HEAD
-
-      {/* LEFT SIDEBAR */}
-=======
->>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
-      <aside className="hidden lg:block">
-        <div className="sticky top-24 bg-white border rounded-md p-4">
-          <Sidebar
-            selectedCategory={category}
-            activeLesson={firstLesson.slug}
-          />
-        </div>
-      </aside>
-
-<<<<<<< HEAD
-      {/* MAIN CONTENT */}
-=======
->>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
-      <main className="bg-white border rounded-md p-6 min-h-[70vh]">
-        <h1 className="text-2xl font-bold mb-4">
-          {firstLesson.title}
-        </h1>
-
-        <article className="prose max-w-none">
-          {firstLesson.content}
-        </article>
-
-        <div className="mt-6">
-          <Link
-            href={`/lessons/${category}/${firstLesson.slug}`}
-            className="text-blue-600 font-semibold"
-          >
-            Continue →
-          </Link>
-        </div>
-      </main>
-<<<<<<< HEAD
-
-=======
->>>>>>> 1679f71 (Fix async params handling for lessons dynamic routes)
-    </div>
-  );
+  redirect(`/lessons/${category}/${orderedLessons[0].slug}`);
 }
