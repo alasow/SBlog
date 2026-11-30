@@ -2,10 +2,6 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 export async function POST(req: Request) {
   try {
     const { text, targetLang } = await req.json();
@@ -13,6 +9,15 @@ export async function POST(req: Request) {
     if (!text || !targetLang) {
       return NextResponse.json({ error: "Missing text or targetLang" }, { status: 400 });
     }
+
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Translation service is not configured" },
+        { status: 503 },
+      );
+    }
+    const openai = new OpenAI({ apiKey });
 
     // Call GPT model for translation
     const completion = await openai.chat.completions.create({
