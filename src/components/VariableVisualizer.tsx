@@ -8,7 +8,7 @@ import Button from "@/components/ui/button"; // ✅ use your custom Button
 type Step = {
   code: string;
   variable: string;
-  value: any;
+  value: number | string | number[] | Set<number>;
   type: string;
 };
 
@@ -34,6 +34,9 @@ export default function VariableVisualizer() {
   };
 
   const step = steps[current];
+  const displayValue = step.value instanceof Set
+    ? `{${[...step.value].join(", ")}}`
+    : String(step.value);
 
   return (
     <div className="my-6 p-4 border rounded-xl shadow-sm bg-white dark:bg-gray-900">
@@ -54,7 +57,7 @@ export default function VariableVisualizer() {
         >
           <span className="font-bold">{step.variable}</span>
           <span className="text-sm">
-            {step.type === "set" ? `{${[...step.value].join(", ")}}` : String(step.value)}
+            {displayValue}
           </span>
           <span className="text-xs text-gray-600 dark:text-gray-300">{step.type}</span>
         </motion.div>
@@ -71,7 +74,7 @@ export default function VariableVisualizer() {
         >
           <span className="font-bold">Value</span>
           <span className="text-sm">
-            {step.type === "set" ? `{${[...step.value].join(", ")}}` : String(step.value)}
+            {displayValue}
           </span>
           <span className="text-xs text-gray-600 dark:text-gray-300">({step.type})</span>
         </motion.div>

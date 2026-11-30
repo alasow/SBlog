@@ -23,7 +23,7 @@ export default function DSAVisualizer({ data, algorithm }: Props) {
   const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
   async function runBubbleSort() {
-    let a = [...arr];
+    const a = [...arr];
     let stepCount = 0;
 
     for (let i = 0; i < a.length; i++) {

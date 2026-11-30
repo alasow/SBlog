@@ -4,16 +4,31 @@ import { useState, useEffect } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
 
+type PyodideApi = {
+  setStdout(options: { batched: (message: string) => void }): void;
+  runPython(code: string): unknown;
+  runPythonAsync(code: string): Promise<unknown>;
+};
+
+declare global {
+  interface Window {
+    loadPyodide?: (options?: { indexURL?: string }) => Promise<PyodideApi>;
+  }
+}
+
 export default function CodeEditor({ initialCode }: { initialCode: string }) {
   const [code, setCode] = useState(initialCode);
   const [output, setOutput] = useState("");
-  const [pyodide, setPyodide] = useState<any>(null);
+  const [pyodide, setPyodide] = useState<PyodideApi | null>(null);
 
   // Load pyodide once on mount
   useEffect(() => {
     const load = async () => {
-      // @ts-ignore
-      const py = await loadPyodide();
+      const py = await window.loadPyodide?.();
+      if (!py) {
+        setOutput("Python runtime could not be loaded.");
+        return;
+      }
       setPyodide(py);
     };
     load();
@@ -34,8 +49,8 @@ export default function CodeEditor({ initialCode }: { initialCode: string }) {
       });
       pyodide.runPython(code);
       setOutput(stdout || "✅ Code ran with no output.");
-    } catch (err: any) {
-      setOutput("❌ Error: " + err.message);
+    } catch (err: unknown) {
+      setOutput("❌ Error: " + (err instanceof Error ? err.message : String(err)));
     }
   };
 

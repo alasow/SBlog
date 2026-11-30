@@ -159,7 +159,7 @@ export default function QuizCard({ quiz }: { quiz: QuizInfo }) {
               </div>
 
               <div className="p-4 bg-gray-50 rounded-lg sm:col-span-2">
-                <h4 className="font-semibold mb-2">✅ What You'll Learn</h4>
+                <h4 className="font-semibold mb-2">✅ What You&apos;ll Learn</h4>
                 <ul className="space-y-1 text-sm">
                   {quiz.learning.map((l, i) => (
                     <li key={i} className="flex items-center gap-2">

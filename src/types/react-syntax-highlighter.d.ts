@@ -1,4 +1,4 @@
 declare module "react-syntax-highlighter/dist/esm/styles/prism/*" {
-  const content: any;
+  const content: Record<string, React.CSSProperties>;
   export default content;
 }

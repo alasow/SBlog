@@ -16,13 +16,13 @@ export default function Button({
   ...props
 }: ButtonProps) {
   // variant styles
-  let variantClass =
+  const variantClass =
     variant === "outline"
       ? "bg-white border border-blue-600 text-blue-600 hover:bg-blue-50"
       : "bg-blue-600 text-white hover:bg-blue-700";
 
   // size styles
-  let sizeClass =
+  const sizeClass =
     size === "sm"
       ? "px-2 py-1 text-sm"
       : size === "lg"

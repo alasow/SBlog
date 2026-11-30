@@ -6,8 +6,20 @@ type PythonRunnerProps = {
   code: string;
 };
 
+type PyodideApi = {
+  setStdout(options: { batched: (message: string) => void }): void;
+  runPython(code: string): unknown;
+  runPythonAsync(code: string): Promise<unknown>;
+};
+
+declare global {
+  interface Window {
+    loadPyodide?: (options?: { indexURL?: string }) => Promise<PyodideApi>;
+  }
+}
+
 export function PythonRunner({ code }: PythonRunnerProps) {
-  const [pyodide, setPyodide] = useState<any>(null);
+  const [pyodide, setPyodide] = useState<PyodideApi | null>(null);
   const [codeText, setCodeText] = useState<string>(code);
   const [output, setOutput] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -16,14 +28,15 @@ export function PythonRunner({ code }: PythonRunnerProps) {
   useEffect(() => {
     async function loadPyodideAndRun() {
       setLoading(true);
-      const pyodideModule = await (window as any).loadPyodide({
+      const pyodideModule = await window.loadPyodide?.({
         indexURL: "https://cdn.jsdelivr.net/pyodide/v0.23.4/full/",
       });
+      if (!pyodideModule) throw new Error("Python runtime could not be loaded.");
       setPyodide(pyodideModule);
       setLoading(false);
     }
 
-    if (!(window as any).loadPyodide) {
+    if (!window.loadPyodide) {
       const script = document.createElement("script");
       script.src = "https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js";
       script.onload = loadPyodideAndRun;
@@ -45,10 +58,11 @@ sys.stdout = StringIO()
 sys.stderr = sys.stdout
 `);
       await pyodide.runPythonAsync(codeText);
-      const captured = pyodide.runPython("sys.stdout.getvalue()");
+      const capturedValue = pyodide.runPython("sys.stdout.getvalue()");
+      const captured = typeof capturedValue === "string" ? capturedValue : String(capturedValue ?? "");
       setOutput(captured || "(No output)");
-    } catch (err: any) {
-      setOutput(err.message);
+    } catch (err: unknown) {
+      setOutput(err instanceof Error ? err.message : String(err));
     } finally {
       setRunning(false);
     }
