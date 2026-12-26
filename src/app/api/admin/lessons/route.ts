@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/auth";
+import { getLessonDraftStore } from "@/lib/server/lessonDraftStore";
 
 type CoursePayload = {
   id: string;
@@ -47,6 +48,7 @@ type LessonJsonEntry = {
   group: string;
   article_category?: string;
   authors?: string[];
+  status?: "draft" | "published";
 };
 
 type CategoryJsonEntry = {
@@ -164,6 +166,7 @@ async function upsertLesson(course: CoursePayload, article: ArticlePayload) {
     group: article.group,
     article_category: article.category,
     authors: article.authors.filter(Boolean),
+    status: "published",
   };
   const duplicateId = lessons.find((item) => item.id === entry.id && !(item.category_id === entry.category_id && item.slug === entry.slug));
   if (duplicateId) {
@@ -257,9 +260,20 @@ export async function POST(request: Request) {
     await upsertLesson(course, article);
     await upsertLessonMdxMap(course, article, targetPath);
     await upsertCourseMeta(course);
+    try {
+      await getLessonDraftStore().removePublished(
+        course.id,
+        article.slug,
+        session.user.email ?? "",
+        session.user.role === "admin"
+      );
+    } catch {
+      // Publishing remains successful if cleanup of a stale local draft fails.
+    }
 
     return NextResponse.json({
       ok: true,
+      status: "published",
       mdxPath: path.relative(process.cwd(), targetPath).replace(/\\/g, "/"),
       metadataPath: "src/data/lessons.json",
       categoriesPath: "src/data/categories.json",

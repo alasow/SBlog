@@ -113,7 +113,7 @@ export default function StudentCourseCatalogGrid({
       {error && <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
       {filteredCourses.length ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`grid grid-cols-1 gap-3 ${viewerRole === "public" ? "sm:grid-cols-[repeat(auto-fill,minmax(205px,205px))]" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
           {filteredCourses.map((course) => (
             <CatalogCourseCard
               key={course.id}
@@ -162,10 +162,11 @@ function CatalogCourseCard({
 }) {
   const accessible = course.enrolled || course.purchased || course.plan_unlocked;
   const category = getCourseCategory(course);
+  const isPublicCatalog = viewerRole === "public";
 
   return (
-    <article className="group flex h-[316px] min-w-0 flex-col overflow-hidden rounded-md border border-[#dfe5ef] bg-white transition-colors hover:border-[#b9c1ec]">
-      <Link href={`/courses/${course.slug}`} aria-label={`View ${course.title} details`} className="relative block h-[108px] shrink-0 overflow-hidden bg-[#eef0ff]">
+    <article className={`group flex min-w-0 flex-col overflow-hidden rounded-md border border-[#dfe5ef] bg-white transition-colors hover:border-[#b9c1ec] ${isPublicCatalog ? "h-[266px]" : "h-[316px]"}`}>
+      <Link href={`/courses/${course.slug}`} aria-label={`View ${course.title} details`} className={`relative block shrink-0 overflow-hidden bg-[#eef0ff] ${isPublicCatalog ? "h-[104px]" : "h-[108px]"}`}>
         <Image src={getCourseImage(course)} alt={`${course.title} course artwork`} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm ${accessible ? "bg-white/95 text-[#315f52]" : "bg-white/95 text-[#4f5e77]"}`}>
           {viewerRole === "student" && accessible && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -174,17 +175,19 @@ function CatalogCourseCard({
             : accessible ? course.enrolled ? "Enrolled" : course.purchased ? "Purchased" : "Plan access" : course.is_paid ? "Premium" : "Free to enroll"}
         </span>
       </Link>
-      <div className="flex flex-1 flex-col p-4">
+      <div className={`flex flex-1 flex-col ${isPublicCatalog ? "p-3" : "p-4"}`}>
         <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#697793]">{category}</p>
-        <h2 className="mt-1.5 line-clamp-2 min-h-10 text-[15px] font-semibold leading-5 text-[#172033]">{course.title}</h2>
-        <p className="mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-[#65748b]">{course.description || "Explore course lessons and learn at your own pace."}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#edf0f5] pt-3 text-[11px] text-[#65748b]">
+        <h2 className={`mt-1 line-clamp-2 font-semibold leading-5 text-[#172033] ${isPublicCatalog ? "min-h-9 text-[14px]" : "mt-1.5 min-h-10 text-[15px]"}`}>{course.title}</h2>
+        <p className={`line-clamp-2 text-xs leading-5 text-[#65748b] ${isPublicCatalog ? "mt-1 min-h-9" : "mt-2 min-h-10"}`}>{course.description || "Explore course lessons and learn at your own pace."}</p>
+        <div className={`mt-auto flex items-center justify-between gap-2 border-t border-[#edf0f5] text-[11px] text-[#65748b] ${isPublicCatalog ? "pt-2" : "pt-3"}`}>
           <span>{course.is_paid ? `$${(course.price / 100).toFixed(2)}` : "Free"}</span>
-          <Link href={`/courses/${course.slug}`} className="inline-flex items-center gap-1 font-medium text-[#373dbb] hover:underline">Course details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+          {isPublicCatalog ? (
+            <Link href={`/courses/${course.slug}`} className="inline-flex min-h-7 items-center gap-1 font-semibold text-[#373dbb] hover:underline">View course <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+          ) : (
+            <Link href={`/courses/${course.slug}`} className="inline-flex items-center gap-1 font-medium text-[#373dbb] hover:underline">Course details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+          )}
         </div>
-        {viewerRole === "public" ? (
-          <Link href={`/courses/${course.slug}`} className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-[#373dbb] px-3 text-xs font-semibold text-white hover:bg-[#2e34a4]"><BookOpen className="h-4 w-4" aria-hidden="true" />View course</Link>
-        ) : viewerRole !== "student" ? (
+        {!isPublicCatalog && (viewerRole !== "student" ? (
           <Link href={`/courses/${course.slug}`} className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-[#cfd6ea] px-3 text-xs font-semibold text-[#373dbb] hover:bg-[#f5f6ff]"><BookOpen className="h-4 w-4" aria-hidden="true" />Preview course</Link>
         ) : accessible ? (
           <Link href={`/lessons/${course.slug}`} className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-[#373dbb] px-3 text-xs font-semibold text-white hover:bg-[#2e34a4]"><BookOpen className="h-4 w-4" aria-hidden="true" />Open course</Link>
@@ -192,7 +195,7 @@ function CatalogCourseCard({
           <button type="button" onClick={onEnroll} disabled={busy} className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-[#373dbb] px-3 text-xs font-semibold text-white hover:bg-[#2e34a4] disabled:cursor-wait disabled:opacity-60"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />{busy ? "Enrolling..." : "Enroll in course"}</button>
         ) : (
           <button type="button" onClick={onAddToCart} className="mt-3 inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-[#cfd6ea] px-3 text-xs font-semibold text-[#373dbb] hover:bg-[#f5f6ff]"><BookOpen className="h-4 w-4" aria-hidden="true" />{inCart ? "Continue to checkout" : "Add to cart"}</button>
-        )}
+        ))}
       </div>
     </article>
   );

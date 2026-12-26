@@ -32,6 +32,11 @@ const countryOptions = countryCodes.map((country) => ({
   iso: isoByPrefix[country.code],
 }));
 
+function localCallback() {
+  const value = new URLSearchParams(window.location.search).get("callbackUrl");
+  return value?.startsWith("/") && !value.startsWith("//") && !value.includes("\\") ? value : null;
+}
+
 export default function LoginPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -40,6 +45,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState("");
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [signupOpen, setSignupOpen] = useState(false);
   const [signupSaving, setSignupSaving] = useState(false);
   const [signupError, setSignupError] = useState("");
@@ -54,6 +60,10 @@ export default function LoginPage() {
     email: "",
     password: "",
   });
+
+  useEffect(() => {
+    setSessionExpired(new URLSearchParams(window.location.search).get("reason") === "session-expired");
+  }, []);
 
   const signupValidation = useMemo(() => {
     if (signup.fullname.trim().length < 3) return "Full name must be at least 3 characters.";
@@ -75,10 +85,14 @@ export default function LoginPage() {
 
       if (!session.user.profileComplete) {
         router.replace("/complete-profile");
+      } else if (localCallback()) {
+        router.replace(localCallback()!);
       } else if (role === "admin") {
         router.replace("/dashboard/admin");
       } else if (role === "teacher") {
         router.replace("/dashboard/teacher");
+      } else if (role === "blogger") {
+        router.replace("/dashboard/blogger");
       } else {
         router.replace("/dashboard/student");
       }
@@ -120,6 +134,7 @@ export default function LoginPage() {
       email,
       password,
       redirect: false,
+      callbackUrl: localCallback() || undefined,
     });
 
     if (res?.error) {
@@ -197,6 +212,8 @@ export default function LoginPage() {
           <div className="mb-5 lg:hidden"><SarmadLogo variant="light" /></div>
           <h2 id="login-title" className="text-[27px] font-semibold leading-tight text-[#0f172a]">Welcome back</h2>
           <p className="mt-1.5 text-sm text-slate-500">Sign in to continue your learning journey.</p>
+
+          {sessionExpired && <div role="status" className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">Your session expired. Sign in again to continue.</div>}
 
           {error && <div role="alert" className="mt-5 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</div>}
 

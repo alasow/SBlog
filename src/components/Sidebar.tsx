@@ -8,6 +8,7 @@ import { courseMeta } from "@/data/courseMeta";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Circle, CircleCheck, PlayCircle, X } from "lucide-react";
+import { learningProgressUpdatedEvent, readLearningProgress, syncLocalLearningProgress } from "@/lib/learning-progress";
 
 type Lesson = {
   id: string;
@@ -54,21 +55,22 @@ function Sidebar({ selectedCategory, activeLesson, onNavigate, onToggleCollapse 
       return;
     }
 
-    const storageKey = `sarmad-read-lessons:${userId}:${selectedCategory}`;
-    let stored: string[] = [];
-    try {
-      const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-      if (Array.isArray(value)) stored = value.filter((slug): slug is string => typeof slug === "string");
-    } catch {
-      stored = [];
-    }
-
-    if (activeLesson && !stored.includes(activeLesson)) {
-      stored = [...stored, activeLesson];
-      localStorage.setItem(storageKey, JSON.stringify(stored));
-    }
-    setReadLessons(stored);
-  }, [activeLesson, selectedCategory, userId]);
+    const syncReadLessons = () => {
+      setReadLessons(readLearningProgress()
+        .filter((record) => record.kind === "lesson-completed" && record.learnerId === userId && record.courseId === selectedCategory)
+        .map((record) => record.lessonSlug));
+    };
+    syncReadLessons();
+    void syncLocalLearningProgress(userId).then((records) => setReadLessons(records
+      .filter((record) => record.kind === "lesson-completed" && record.courseId === selectedCategory)
+      .map((record) => record.lessonSlug))).catch(() => undefined);
+    window.addEventListener(learningProgressUpdatedEvent, syncReadLessons);
+    window.addEventListener("storage", syncReadLessons);
+    return () => {
+      window.removeEventListener(learningProgressUpdatedEvent, syncReadLessons);
+      window.removeEventListener("storage", syncReadLessons);
+    };
+  }, [selectedCategory, userId]);
 
   const meta = selectedCategory ? courseMeta[selectedCategory] : null;
   const hasLessons = Object.keys(groupedLessons).length > 0;

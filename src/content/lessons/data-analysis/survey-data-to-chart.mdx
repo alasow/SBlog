@@ -1,0 +1,89 @@
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import MDXTable from "@/components/MDXTable";
+import DataChartCheckpoint from "@/components/DataChartCheckpoint";
+
+# Turn survey data into a useful chart
+
+Learn to choose a chart for category counts and describe what the data supports
+without claiming more than it can prove.
+
+## Video walkthrough
+
+This Microsoft tutorial demonstrates creating a chart in Excel. It is an
+external reference video; the Sarmad-produced lesson recording is not available
+yet.
+
+<div className="my-5 overflow-hidden rounded-md border border-[#dce5f2] bg-black">
+  <div className="aspect-video">
+    <iframe
+      className="h-full w-full"
+      src="https://www.youtube-nocookie.com/embed/4Bma9ieavIg"
+      title="How to create a chart or graph in Excel - Microsoft"
+      loading="lazy"
+      referrerPolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen
+    />
+  </div>
+  <div className="border-t border-white/10 px-4 py-2 text-xs text-white/80">
+    Reference video by Microsoft · YouTube
+  </div>
+</div>
+
+<div className="my-5 rounded-md border border-[#dce5f2] bg-[#f5f7fc] px-4 py-3">
+  <div className="text-[11px] font-bold uppercase tracking-wide text-[#5368a7]">Sarmad recording plan · 4 minutes</div>
+  <div className="mt-1 text-sm leading-6 text-[#52627a]">
+    <strong>Storyboard:</strong> 00:00 introduce the question · 00:30 inspect the
+    responses · 01:20 build a bar chart · 02:30 interpret the result · 03:20
+    pause for the learner checkpoint.
+  </div>
+</div>
+
+## Start with a question
+
+Suppose a university asks 42 students which study method they use most often.
+Before making a chart, decide what comparison the reader needs to see: the
+number of responses for each method.
+
+<MDXTable
+  rows={[
+    { srNo: 1, operator: "Library", description: "18 students" },
+    { srNo: 2, operator: "Home", description: "14 students" },
+    { srNo: 3, operator: "Study group", description: "10 students" },
+  ]}
+/>
+
+## Choose a chart that fits
+
+A bar chart is a good fit because the answers are separate categories and the
+goal is to compare their counts. A line chart would suggest a sequence or change
+over time, which this survey does not contain.
+
+<Tip>
+In the video, watch how the instructor selects the response labels and counts,
+inserts a bar chart, then adds a clear title and axis labels. Pause and predict
+which bar will be longest before the result appears.
+</Tip>
+
+<DataChartCheckpoint />
+
+## Describe the result carefully
+
+In this sample, “Library” has the highest count: 18 of 42 students. That
+supports saying the library was the most selected option in this sample. It
+does not prove that all students prefer the library or that a study location
+causes better grades.
+
+<Note>
+This is illustrative sample data, not a real Sarmad learner survey. Replace it
+with a properly collected and anonymized dataset before presenting real-world
+findings.
+</Note>
+
+## Your practice task
+
+Collect or use a small dataset with three to five categories. Make a bar chart,
+write one sentence describing the largest category, and add one sentence about
+what the data cannot tell you.
+ 

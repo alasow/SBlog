@@ -34,7 +34,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import Footer from "@/components/Footer";
+import ConditionalSiteFooter from "@/components/ConditionalSiteFooter";
 import { Toaster } from "react-hot-toast";
 import Providers from "./../components/Providers";
 
@@ -61,7 +61,7 @@ export default function RootLayout({
           {/* ✅ Toasts available everywhere */}
           <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
 
-          <Footer />
+          <ConditionalSiteFooter />
         </Providers>
       </body>
     </html>

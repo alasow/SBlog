@@ -18,14 +18,16 @@ type AuthUserWithRole = {
   mobile?: string | null;
 };
 
+const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
-    maxAge: 60, // ✅ 1 minute
+    maxAge: SESSION_MAX_AGE_SECONDS,
   },
 
   jwt: {
-    maxAge: 60, // ✅ 1 minute
+    maxAge: SESSION_MAX_AGE_SECONDS,
   },
 
   providers: [
@@ -134,10 +136,11 @@ export const authOptions: NextAuthOptions = {
   if (token.userId) {
     const permissions = await getPermissionsByUserId(token.userId as string);
     token.permissions = permissions.map(p => p.code);
-    const profile = await pool.query<{ fullname: string | null; mobile: string | null }>(
-      "SELECT fullname, mobile FROM users WHERE id = $1",
+    const profile = await pool.query<{ fullname: string | null; mobile: string | null; role: Role }>(
+      "SELECT u.fullname, u.mobile, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = $1",
       [token.userId],
     );
+    if (profile.rows[0]) token.role = profile.rows[0].role;
     token.fullname = profile.rows[0]?.fullname ?? null;
     token.mobile = profile.rows[0]?.mobile ?? null;
     token.profileComplete = Boolean(token.fullname && token.mobile);

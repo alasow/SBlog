@@ -6,7 +6,15 @@ import Link from "next/link";
 import NextImage from "next/image";
 import { logoutBrowserSession } from "@/lib/browser-logout";
 import SarmadLogo from "@/components/SarmadLogo";
-import WorkspaceLogoutButton from "@/components/WorkspaceLogoutButton";
+import TeacherWorkspaceChrome from "@/components/TeacherWorkspaceChrome";
+import TeacherSidebarControl, { useTeacherSidebarCollapsed } from "@/components/TeacherSidebarControl";
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import MDXTable from "@/components/MDXTable";
+import QuizCard from "@/components/QuizCard";
 import adminDashboardSample from "@/data/admin-dashboard.sample.json";
 import { courseMeta } from "@/data/courseMeta";
 import {
@@ -21,6 +29,7 @@ import {
   ChevronDown,
   ChevronRight,
   CheckCircle2,
+  ClipboardList,
   BookOpen,
   BookOpenCheck,
   Brain,
@@ -28,7 +37,9 @@ import {
   Code2,
   Compass,
   Cpu,
+  CreditCard,
   Database,
+  Eye,
   Facebook,
   FileText,
   FolderPlus,
@@ -49,6 +60,7 @@ import {
   Menu,
   Minus,
   Network,
+  Newspaper,
   Palette,
   PlayCircle,
   Quote,
@@ -90,6 +102,12 @@ type BlockType =
   | "divider"
   | "image";
 
+type LessonQuizQuestion = {
+  question: string;
+  options: string[];
+  correct: number[];
+};
+
 type LessonBlock = {
   id: string;
   type: BlockType;
@@ -105,6 +123,7 @@ type LessonBlock = {
   duration?: string;
   passScore?: string;
   questions?: string;
+  quizItems?: LessonQuizQuestion[];
   audience?: string;
   url?: string;
   alt?: string;
@@ -183,6 +202,17 @@ type LessonMeta = {
   group: string;
   article_category?: string;
   authors?: string[];
+  status?: "draft" | "published";
+  draftPublished?: boolean;
+};
+
+type LessonDraftRecord = {
+  id: string;
+  course: CourseOption & { folder: string; logo?: string; subtitle?: string };
+  article: Omit<ArticleDraft, "authors" | "order"> & { authors: string[]; order: number };
+  mdx: string;
+  updatedAt: string;
+  published: boolean;
 };
 
 type CreateResult = {
@@ -195,6 +225,8 @@ type CreateResult = {
   categoriesPath?: string;
   mdxMapPath?: string;
   error?: string;
+  message?: string;
+  lessonUrl?: string;
 };
 
 type LessonBuilderClientProps = {
@@ -202,9 +234,10 @@ type LessonBuilderClientProps = {
   initialLessons: LessonMeta[];
   initialWorkspace?: AdminWorkspace;
   initialRole?: string;
+  workspaceContent?: React.ReactNode;
 };
 
-type AdminWorkspace = "home" | "courses" | "users" | "teachers" | "permissions" | "roles";
+type AdminWorkspace = "home" | "courses" | "users" | "teachers" | "permissions" | "roles" | "blog" | "blog-sites" | "blog-feedback" | "billing";
 
 type AccessUser = {
   id: string;
@@ -305,10 +338,10 @@ function AdminOverview({ onOpenCourses, onOpenTeachers }: { onOpenCourses: () =>
   });
   const pointString = chartPoints.map((point) => `${point.x},${point.y}`).join(" ");
   const metrics = [
-    { label: "Learners", value: dashboard.summary.learners, trend: "+6.8%", context: "vs. previous 30 days", icon: Users, tone: "bg-blue-50 text-blue-700" },
-    { label: "Courses", value: dashboard.summary.courses, trend: "+4.2%", context: "vs. previous 30 days", icon: BookOpen, tone: "bg-indigo-50 text-indigo-700" },
-    { label: "Teachers", value: dashboard.summary.teachers, trend: "+5.0%", context: "vs. previous 30 days", icon: GraduationCap, tone: "bg-sky-50 text-sky-700" },
-    { label: "Completion", value: dashboard.summary.completionRate, trend: "+3 pp", context: "vs. previous 30 days", icon: BadgeCheck, tone: "bg-[#eaf0fb] text-[#607b9f]" },
+    { label: "Learners", value: dashboard.summary.learners, trend: "+6.8%", context: "vs. previous 30 days", icon: Users, tone: "bg-blue-100/80 text-blue-700", surface: "border-blue-200/80 bg-blue-50/55" },
+    { label: "Courses", value: dashboard.summary.courses, trend: "+4.2%", context: "vs. previous 30 days", icon: BookOpen, tone: "bg-indigo-100/80 text-indigo-700", surface: "border-indigo-200/80 bg-indigo-50/55" },
+    { label: "Teachers", value: dashboard.summary.teachers, trend: "+5.0%", context: "vs. previous 30 days", icon: GraduationCap, tone: "bg-teal-100/80 text-teal-700", surface: "border-teal-200/80 bg-teal-50/55" },
+    { label: "Completion", value: dashboard.summary.completionRate, trend: "+3 pp", context: "vs. previous 30 days", icon: BadgeCheck, tone: "bg-emerald-100/80 text-emerald-700", surface: "border-emerald-200/80 bg-emerald-50/55" },
   ];
 
   return (
@@ -325,10 +358,19 @@ function AdminOverview({ onOpenCourses, onOpenTeachers }: { onOpenCourses: () =>
         {error && <p className="text-xs text-amber-700" role="status">Live analytics are unavailable; showing sample dashboard data.</p>}
 
         <section aria-label="Platform totals" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {metrics.map(({ label, value, trend, context, icon: Icon, tone }) => (
-            <div key={label} className="flex min-h-[88px] items-center gap-3 rounded-md border border-[#dbe4ef] bg-white px-4 py-3">
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${tone}`}><Icon className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1"><span className="block text-xs font-medium text-slate-500">{label}</span><span className="mt-1 block text-2xl font-bold leading-none text-slate-950">{value === null ? "—" : value.toLocaleString()}</span><span className="mt-2 flex items-center gap-1.5 text-[11px] leading-none"><span className={isSampleMode ? "font-semibold text-emerald-700" : "font-medium text-slate-500"}>{isSampleMode ? `↑ ${trend}` : label === "Completion" ? "Completion not tracked" : "Current platform total"}</span><span className="text-slate-500">{isSampleMode ? context : ""}</span></span></span>
+          {metrics.map(({ label, value, trend, context, icon: Icon, tone, surface }) => (
+            <div key={label} className={`flex min-h-[88px] items-center gap-3 rounded-lg border px-4 py-3 shadow-sm ${surface}`}>
+              <span className="flex h-full shrink-0 items-center border-r border-slate-300/70 pr-3">
+                <span className={`grid h-10 w-10 place-items-center rounded-md ${tone}`}><Icon className="h-5 w-5" /></span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-slate-500">{label}</span>
+                <span className="mt-1 block text-2xl font-bold leading-none text-slate-950">{value === null ? "—" : value.toLocaleString()}</span>
+                <span className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-slate-300/60 pt-2 text-[11px] leading-none">
+                  <span className={isSampleMode ? "font-semibold text-emerald-700" : "font-medium text-slate-500"}>{isSampleMode ? `↑ ${trend}` : label === "Completion" ? "Completion not tracked" : "Current platform total"}</span>
+                  {isSampleMode && <span className="text-slate-500">{context}</span>}
+                </span>
+              </span>
             </div>
           ))}
         </section>
@@ -433,10 +475,19 @@ function AdminCourses({ courses, lessons, onCreateCourse }: { courses: CourseOpt
 
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Course catalog summary">
         {[
-          { label: "Total courses", value: courses.length, detail: "In the catalog", icon: LibraryBig, tone: "bg-[#eaf0fb] text-[#607b9f]" },
-          { label: "With lessons", value: coursesWithLessons, detail: `${courses.length ? Math.round((coursesWithLessons / courses.length) * 100) : 0}% of catalog`, icon: BookOpenCheck, tone: "bg-emerald-50 text-emerald-700" },
-          { label: "Total lessons", value: totalLessons, detail: "Across all courses", icon: FileText, tone: "bg-indigo-50 text-indigo-700" },
-        ].map(({ label, value, detail, icon: Icon, tone }) => <div key={label} className="flex items-center gap-3 rounded-md border border-[#dbe4ef] bg-white p-4"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${tone}`}><Icon className="h-5 w-5" /></span><div><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-1 text-2xl font-bold leading-none text-slate-950">{value.toLocaleString()}</p><p className="mt-1 text-[11px] text-slate-500">{detail}</p></div></div>)}
+          { label: "Total courses", value: courses.length, detail: "In the catalog", icon: LibraryBig, tone: "bg-indigo-100/80 text-indigo-700", surface: "border-indigo-200/80 bg-indigo-50/55" },
+          { label: "With lessons", value: coursesWithLessons, detail: `${courses.length ? Math.round((coursesWithLessons / courses.length) * 100) : 0}% of catalog`, icon: BookOpenCheck, tone: "bg-emerald-100/80 text-emerald-700", surface: "border-emerald-200/80 bg-emerald-50/55" },
+          { label: "Total lessons", value: totalLessons, detail: "Across all courses", icon: FileText, tone: "bg-sky-100/80 text-sky-700", surface: "border-sky-200/80 bg-sky-50/55" },
+        ].map(({ label, value, detail, icon: Icon, tone, surface }) => (
+          <div key={label} className={`flex items-stretch gap-3 rounded-lg border p-4 shadow-sm ${surface}`}>
+            <span className="flex shrink-0 items-center border-r border-slate-300/70 pr-3"><span className={`grid h-10 w-10 place-items-center rounded-md ${tone}`}><Icon className="h-5 w-5" /></span></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-slate-500">{label}</p>
+              <p className="mt-1 text-2xl font-bold leading-none text-slate-950">{value.toLocaleString()}</p>
+              <p className="mt-2 border-t border-slate-300/60 pt-2 text-[11px] text-slate-500">{detail}</p>
+            </div>
+          </div>
+        ))}
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#dbe4ef] bg-white p-3">
@@ -563,7 +614,8 @@ function createBlock(type: BlockType): LessonBlock {
       difficulty: "Easy",
       duration: "8-12 min",
       passScore: "70",
-      questions: "10",
+      questions: "0",
+      quizItems: [],
       text: "Check your understanding of this lesson.",
       topics: "Core idea\nPractice",
       learning: "Understand the concept\nApply the concept",
@@ -745,6 +797,58 @@ function parseLoadedMdx(mdx: string): LessonBlock[] {
     text: match[1].split("\n").map((line) => line.replace(/^>\s?/, "")).join("\n").trim(),
   }));
   collect(/^---$/gm, "divider", (_match, id) => ({ id, type: "divider" }));
+  collect(/<QuizCard\b([\s\S]*?)\/>/g, "quiz", (match, id) => {
+    const source = match[1];
+    const readString = (key: string, fallback = "") => {
+      const value = source.match(new RegExp(`${key}:\\s*"((?:\\\\.|[^"])*)"`))?.[1];
+      return value?.replace(/\\"/g, '"').replace(/\\\\/g, "\\") ?? fallback;
+    };
+    const readNumber = (key: string, fallback: number) => Number(source.match(new RegExp(`${key}:\\s*(\\d+)`))?.[1] ?? fallback);
+    const encodedQuestions = source.match(/questionItemsData="([^"]*)"/)?.[1];
+    const encodedAssessmentId = source.match(/assessmentId="([^"]*)"/)?.[1];
+    let assessmentId: string | undefined;
+    try {
+      if (encodedAssessmentId !== undefined) assessmentId = decodeURIComponent(encodedAssessmentId);
+    } catch {
+      assessmentId = undefined;
+    }
+    let quizItems: LessonQuizQuestion[] | undefined;
+    if (encodedQuestions !== undefined) {
+      try {
+        const decoded: unknown = JSON.parse(decodeURIComponent(encodedQuestions));
+        if (Array.isArray(decoded)) {
+          quizItems = decoded.filter((item): item is LessonQuizQuestion =>
+            Boolean(item && typeof item.question === "string" && Array.isArray(item.options) && item.options.every((option: unknown) => typeof option === "string") && Array.isArray(item.correct) && item.correct.every((answer: unknown) => typeof answer === "number" && Number.isInteger(answer) && answer >= 0 && answer < item.options.length)),
+          );
+        }
+      } catch {
+        quizItems = [];
+      }
+    }
+    const readLines = (key: string) => {
+      const value = source.match(new RegExp(`${key}:\\s*(\\[[^\\]]*\\])`))?.[1];
+      try {
+        return Array.isArray(JSON.parse(value ?? "[]")) ? (JSON.parse(value ?? "[]") as string[]).join("\n") : "";
+      } catch {
+        return "";
+      }
+    };
+    const difficulty = readString("difficulty", "Easy");
+    return {
+      id: assessmentId || id,
+      type: "quiz",
+      title: readString("title", "Lesson Check"),
+      difficulty: difficulty === "Hard" || difficulty === "Medium" ? difficulty : "Easy",
+      duration: readString("duration", "8-12 min"),
+      passScore: String(readNumber("passScore", 70)),
+      questions: String(readNumber("questions", quizItems?.length ?? 0)),
+      text: readString("description"),
+      topics: readLines("topics"),
+      learning: readLines("learning"),
+      audience: readString("audience", "Students"),
+      quizItems,
+    };
+  });
 
   return blocks.sort((a, b) => a.index - b.index).map((entry) => entry.block);
 }
@@ -769,9 +873,13 @@ function blockToMdx(block: LessonBlock) {
     return `<MDXTable\n  rows={[\n${rows.join(",\n")}\n  ]}\n/>`;
   }
 
-  const topics = lines(block.topics).map((item) => `"${escapeAttr(item)}"`).join(", ");
-  const learning = lines(block.learning).map((item) => `"${escapeAttr(item)}"`).join(", ");
-  return `<QuizCard\n  quiz={{\n    title: "${escapeAttr(block.title || "Lesson Check")}",\n    difficulty: "${block.difficulty || "Easy"}",\n    duration: "${escapeAttr(block.duration || "8-12 min")}",\n    passScore: ${Number(block.passScore) || 70},\n    questions: ${Number(block.questions) || 10},\n    description: "${escapeAttr(block.text || "")}",\n    topics: [${topics}],\n    learning: [${learning}],\n    audience: "${escapeAttr(block.audience || "Students")}"\n  }}\n/>`;
+  const topics = JSON.stringify(lines(block.topics));
+  const learning = JSON.stringify(lines(block.learning));
+  const questionItemsData = block.quizItems === undefined ? "" : `\n  questionItemsData="${encodeURIComponent(JSON.stringify(block.quizItems))}"`;
+  const assessmentId = `\n  assessmentId="${encodeURIComponent(block.id)}"`;
+  const questionCount = block.quizItems?.length ?? (Number(block.questions) || 10);
+  const passScore = Math.min(100, Math.max(0, Number(block.passScore) || 70));
+  return `<QuizCard\n  quiz={{\n    title: ${JSON.stringify(block.title || "Lesson Check")},\n    difficulty: ${JSON.stringify(block.difficulty || "Easy")},\n    duration: ${JSON.stringify(block.duration || "8-12 min")},\n    passScore: ${passScore},\n    questions: ${questionCount},\n    description: ${JSON.stringify(block.text || "")},\n    topics: ${topics},\n    learning: ${learning},\n    audience: ${JSON.stringify(block.audience || "Students")}\n  }}${questionItemsData}${assessmentId}\n/>`;
 }
 
 function buildMdx(article: ArticleDraft, blocks: LessonBlock[]) {
@@ -788,7 +896,7 @@ function buildMdx(article: ArticleDraft, blocks: LessonBlock[]) {
   return `${imports}\n\n${blocks.map(blockToMdx).join("\n\n")}\n`;
 }
 
-export default function LessonBuilderClient({ initialCourses, initialLessons, initialWorkspace = "home", initialRole }: LessonBuilderClientProps) {
+export default function LessonBuilderClient({ initialCourses, initialLessons, initialWorkspace = "home", initialRole, workspaceContent }: LessonBuilderClientProps) {
   const { data: session } = useSession();
   const firstCourse = initialCourses[0];
   const [course, setCourse] = useState<CourseDraft>({
@@ -817,10 +925,15 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   const [blocks, setBlocks] = useState<LessonBlock[]>(() => starterArticleBlocks("New Article"));
   const [selectedId, setSelectedId] = useState(blocks[0].id);
   const [lessonList, setLessonList] = useState<LessonMeta[]>(initialLessons);
+  const [lessonDrafts, setLessonDrafts] = useState<LessonDraftRecord[]>([]);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [overwrite, setOverwrite] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loadingArticle, setLoadingArticle] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [selectedDraftId, setSelectedDraftId] = useState("");
   const [courseSaving, setCourseSaving] = useState(false);
   const [courseError, setCourseError] = useState("");
   const [result, setResult] = useState<CreateResult | null>(null);
@@ -828,6 +941,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   const [adminWorkspace, setAdminWorkspace] = useState<AdminWorkspace>(initialWorkspace);
   const [, setContentOpen] = useState(false);
   const [accessOpen, setAccessOpen] = useState(false);
+  const [blogsOpen, setBlogsOpen] = useState(initialWorkspace === "blog" || initialWorkspace === "blog-sites" || initialWorkspace === "blog-feedback");
   const [sidebarOpen, setSidebarOpen] = useState(initialWorkspace !== "courses" || session?.user?.role === "teacher");
   const [courseReady, setCourseReady] = useState(Boolean(firstCourse));
   const [courseList, setCourseList] = useState<CourseOption[]>(initialCourses);
@@ -868,7 +982,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   const [loadedFilePath, setLoadedFilePath] = useState("");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [editorMode, setEditorMode] = useState<"lesson" | "design">("design");
-  const [teacherChromeExpanded, setTeacherChromeExpanded] = useState(true);
+  const { collapsed: teacherSidebarCollapsed, toggle: toggleTeacherSidebar, setCollapsed: setTeacherSidebarCollapsed } = useTeacherSidebarCollapsed();
+  const teacherChromeExpanded = !teacherSidebarCollapsed;
   const [articleMetadataOpen, setArticleMetadataOpen] = useState(true);
   const [lessonSetupOpen, setLessonSetupOpen] = useState(false);
   const [articleContentOpen, setArticleContentOpen] = useState(true);
@@ -883,6 +998,18 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   const [adminGlobalSearch, setAdminGlobalSearch] = useState("");
   const [accessPage, setAccessPage] = useState(1);
 
+  useEffect(() => {
+    if (initialWorkspace !== "courses") return;
+    let active = true;
+    fetch("/api/admin/lesson-drafts")
+      .then(async (response) => {
+        const payload = (await response.json()) as { drafts?: LessonDraftRecord[] };
+        if (active && response.ok) setLessonDrafts(payload.drafts ?? []);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [initialWorkspace]);
+
   const filePath = loadedFilePath || `${course.folder}/${article.slug}.mdx`;
   const displayRole = session?.user?.role ?? initialRole ?? "admin";
   const isCourseWorkspace = adminWorkspace === "courses" && displayRole === "teacher";
@@ -890,7 +1017,6 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   const displayName = session?.user?.email?.split("@")[0] || "Admin User";
   const isTeacherWorkspace = isCourseWorkspace && displayRole === "teacher";
   const isPlatformAdminWorkspace = !isTeacherWorkspace;
-  const builderProgress = activeSection === "course" ? 25 : activeSection === "subject" ? 50 : activeSection === "courseList" ? 75 : 100;
   const visibleArticleTitle = titleFromBlocks(blocks, article.title);
   const mdx = useMemo(() => buildMdx({ ...article, title: visibleArticleTitle }, ensureTitleBlock(blocks, visibleArticleTitle)), [article, blocks, visibleArticleTitle]);
   const fallbackDomainRows = useMemo(() => {
@@ -956,10 +1082,30 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       : [{ id: course.id, name: course.name, slug: course.slug, description: course.description, course_category: course.courseCategory, subject: course.subject }, ...courseList];
     return rows.filter((item) => courseCategoryOf(item) === selectedCourseCategory && courseSubjectOf(item) === selectedSubject);
   }, [course, courseReady, courseList, selectedCourseCategory, selectedSubject]);
-  const articleRows = useMemo(
-    () => lessonList.filter((item) => item.category_id === course.id).sort((a, b) => a.order - b.order),
-    [course.id, lessonList],
-  );
+  const articleRows = useMemo(() => {
+    const publishedRows = lessonList.filter((item) => item.category_id === course.id);
+    const courseDrafts = lessonDrafts.filter((draft) => draft.course.id === course.id);
+    const draftKeys = new Set(courseDrafts.map((draft) => draft.article.slug));
+    const rows: LessonMeta[] = [
+      ...publishedRows.filter((item) => !draftKeys.has(item.slug)).map((item) => ({ ...item, status: "published" as const })),
+      ...courseDrafts.map((draft) => ({
+        id: draft.article.id,
+        title: draft.article.title,
+        slug: draft.article.slug,
+        category_id: draft.course.id,
+        content: draft.article.content,
+        order: draft.article.order,
+        group: draft.article.group,
+        status: "draft" as const,
+        draftPublished: draft.published,
+      })),
+    ];
+    return rows.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+  }, [course.id, lessonDrafts, lessonList]);
+  const savedCurrentArticle = articleRows.some((row) => row.slug === article.slug);
+  const hasArticleBody = blocks.some((block) => block.type !== "heading" && Boolean((block.text || block.code || block.rows || "").trim()));
+  const builderProgress = activeSection === "course" ? 25 : activeSection === "subject" ? 50 : activeSection === "courseList" ? 65 : activeSection === "article" ? Math.min(90, 75 + Math.min(articleRows.length, 3) * 5) : 75 + (savedCurrentArticle ? 15 : 0) + (savedCurrentArticle && hasArticleBody ? 10 : 0);
+  const builderProgressTone = builderProgress >= 100 ? "bg-emerald-600" : builderProgress >= 75 ? "bg-teal-600" : builderProgress >= 50 ? "bg-amber-500" : "bg-[#607b9f]";
   const articleCategoryRows = useMemo(() => {
     const saved = articleCategories.map((item) => ({ name: item.category_name, icon: item.icon }));
     const fixed = defaultArticleCategories
@@ -1130,9 +1276,16 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
 
   function updateArticle<K extends keyof ArticleDraft>(field: K, value: ArticleDraft[K]) {
     setArticle((current) => ({ ...current, [field]: value }));
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
   }
 
   function openWorkspace(workspace: AdminWorkspace) {
+    if (workspaceContent) {
+      window.location.assign(`/dashboard/admin?workspace=${workspace}`);
+      return;
+    }
     setAdminWorkspace(workspace);
     setSidebarOpen(isPlatformAdminWorkspace || (!isCourseWorkspace && workspace !== "courses"));
     setAccessSearch("");
@@ -1147,6 +1300,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   }
 
   function openAdminHome() {
+    if (workspaceContent) { window.location.assign("/dashboard/admin"); return; }
     setAdminWorkspace("home");
     setContentOpen(false);
     setAccessOpen(false);
@@ -1390,6 +1544,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           : [...current, payload.category!].sort((a, b) => a.category_name.localeCompare(b.category_name));
       });
       setArticle((current) => ({ ...current, category: payload.category!.category_name }));
+      setDraftSaved(false);
+      setHasUnsavedChanges(true);
       setArticleCategoryModalOpen(false);
     } catch (error) {
       setTaxonomyError(error instanceof Error ? error.message : "Failed to create article category.");
@@ -1419,6 +1575,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           : [...current, payload.author!].sort((a, b) => authorDisplayName(a).localeCompare(authorDisplayName(b)));
       });
       setArticle((current) => ({ ...current, authors: authorDisplayName(payload.author!) }));
+      setDraftSaved(false);
+      setHasUnsavedChanges(true);
       setArticleAuthorModalOpen(false);
     } catch (error) {
       setTaxonomyError(error instanceof Error ? error.message : "Failed to create article author.");
@@ -1428,8 +1586,12 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   }
 
   function startNewArticle() {
+    setLoadingArticle(false);
     setEditorMode("design");
-    setTeacherChromeExpanded(false);
+    setTeacherSidebarCollapsed(true);
+    setDraftSaved(false);
+    setHasUnsavedChanges(false);
+    setSelectedDraftId("");
     const generatedId = nextArticleId(course.name || course.id || selectedSubject, lessonList);
     const nextBlocks = starterArticleBlocks("New Article");
     setArticle({
@@ -1450,8 +1612,11 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   }
 
   async function selectArticleRow(item: LessonMeta) {
+    setLoadingArticle(true);
     setEditorMode("design");
-    setTeacherChromeExpanded(false);
+    setTeacherSidebarCollapsed(true);
+    setDraftSaved(item.status === "draft");
+    setHasUnsavedChanges(false);
     setArticle({
       id: item.id,
       title: item.title,
@@ -1464,34 +1629,64 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
     });
     setResult(null);
     setLoadedFilePath("");
+    setSelectedDraftId("");
     setActiveSection("editor");
     setSidebarOpen(false);
 
-    const params = new URLSearchParams({
-      courseId: item.category_id,
-      slug: item.slug,
-      title: item.title,
-      id: item.id,
-    });
-    const response = await fetch(`/api/admin/lessons?${params.toString()}`);
-    const payload = (await response.json()) as CreateResult;
-    if (response.ok && payload.mdx) {
-      const parsedBlocks = ensureTitleBlock(parseLoadedMdx(payload.mdx), item.title);
-      if (parsedBlocks.length > 0) {
-        setBlocks(parsedBlocks);
-        setSelectedId(parsedBlocks[0].id);
+    try {
+      if (item.status === "draft") {
+        const params = new URLSearchParams({ courseId: item.category_id, slug: item.slug });
+        const response = await fetch(`/api/admin/lesson-drafts?${params.toString()}`);
+        const payload = (await response.json()) as { draft?: LessonDraftRecord | null; error?: string };
+        if (!response.ok || !payload.draft) {
+          setResult({ error: payload.error ?? "This lesson draft could not be loaded." });
+          return;
+        }
+        const draft = payload.draft;
+        const loadedBlocks = ensureTitleBlock(parseLoadedMdx(draft.mdx), draft.article.title);
+        setArticle({ ...draft.article, authors: draft.article.authors.join(", "), order: String(draft.article.order) });
+        setBlocks(loadedBlocks);
+        setSelectedId(loadedBlocks[0]?.id ?? "");
+        setLoadedFilePath(draft.published ? `${draft.course.id}/${draft.article.slug}.mdx` : "");
+        setSelectedDraftId(draft.id);
+        setDraftSaved(true);
+        setHasUnsavedChanges(false);
+        return;
       }
-      setLoadedFilePath(payload.filePath ?? "");
-      setResult(null);
-    } else {
-      setResult({ error: payload.error ?? "Existing MDX file was not found. Starter content is shown instead." });
+
+      const params = new URLSearchParams({
+        courseId: item.category_id,
+        slug: item.slug,
+        title: item.title,
+        id: item.id,
+      });
+      const response = await fetch(`/api/admin/lessons?${params.toString()}`);
+      const payload = (await response.json()) as CreateResult;
+      if (response.ok && payload.mdx) {
+        const parsedBlocks = ensureTitleBlock(parseLoadedMdx(payload.mdx), item.title);
+        if (parsedBlocks.length > 0) {
+          setBlocks(parsedBlocks);
+          setSelectedId(parsedBlocks[0].id);
+        }
+        setLoadedFilePath(payload.filePath ?? "");
+        setSelectedDraftId("");
+        setDraftSaved(false);
+        setHasUnsavedChanges(false);
+        setResult(null);
+      } else {
+        setResult({ error: payload.error ?? "Existing MDX file was not found. Starter content is shown instead." });
+      }
+    } catch (error) {
+      setResult({ error: error instanceof Error ? error.message : "Could not load the selected lesson." });
+    } finally {
+      setLoadingArticle(false);
     }
   }
 
   function returnToArticleList() {
     setActiveSection("article");
     setEditorMode("design");
-    setTeacherChromeExpanded(true);
+    setTeacherSidebarCollapsed(false);
   }
 
   async function confirmCourse() {
@@ -1553,6 +1748,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
     const block = createBlock(type);
     setBlocks((current) => [...current, block]);
     setSelectedId(block.id);
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
   }
 
   function dropToolIntoBody() {
@@ -1563,6 +1761,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
 
   function updateBlock(id: string, patch: Partial<LessonBlock>) {
     setBlocks((current) => current.map((block) => (block.id === id ? { ...block, ...patch } : block)));
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
   }
 
   function moveBlock(id: string, direction: -1 | 1) {
@@ -1575,6 +1776,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       copy.splice(nextIndex, 0, item);
       return copy;
     });
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
   }
 
   function deleteBlock(id: string) {
@@ -1583,6 +1787,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       setSelectedId(next[0]?.id ?? "");
       return next;
     });
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
   }
 
   function dropOn(targetId: string) {
@@ -1596,6 +1803,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       copy.splice(to, 0, item);
       return copy;
     });
+    setDraftSaved(false);
+    setHasUnsavedChanges(true);
+    setResult(null);
     setDraggedId(null);
   }
 
@@ -1605,8 +1815,84 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
     window.setTimeout(() => setCopied(false), 1400);
   }
 
+  async function saveArticleDraft() {
+    const resolvedTitle = titleFromBlocks(blocks, article.title).trim();
+    const normalizedBlocks = ensureTitleBlock(blocks, resolvedTitle || "New Article");
+    const articleForSave: ArticleDraft = {
+      ...article,
+      title: resolvedTitle || "New Article",
+      slug: slugify(article.slug || resolvedTitle) || slugify(article.id) || "new-article",
+      order: String(Number(article.order) || 1),
+    };
+
+    setSaving(true);
+    setResult(null);
+    try {
+      const response = await fetch("/api/admin/lesson-drafts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          course,
+          previousId: selectedDraftId || undefined,
+          article: {
+            ...articleForSave,
+            order: Number(articleForSave.order) || 1,
+            authors: lines(articleForSave.authors),
+          },
+          mdx: buildMdx(articleForSave, normalizedBlocks),
+        }),
+      });
+      const payload = (await response.json()) as { ok?: boolean; draft?: LessonDraftRecord; error?: string };
+      if (!response.ok || !payload.ok || !payload.draft) {
+        setResult({ error: payload.error ?? "Could not save the lesson draft." });
+        return;
+      }
+
+      setArticle(articleForSave);
+      setBlocks(normalizedBlocks);
+      setSelectedId(normalizedBlocks[0]?.id ?? "");
+      setSelectedDraftId(payload.draft.id);
+      setDraftSaved(true);
+      setHasUnsavedChanges(false);
+      setLessonDrafts((current) => {
+        const index = current.findIndex((draft) => draft.id === payload.draft!.id || draft.id === selectedDraftId);
+        if (index < 0) return [...current, payload.draft!];
+        const next = [...current];
+        next[index] = payload.draft!;
+        return next;
+      });
+      setResult({ ok: true, saved: true, message: "Draft saved. It is not visible in the learner library." });
+    } catch (error) {
+      setResult({ error: error instanceof Error ? error.message : "Could not save the lesson draft." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function createArticle() {
     const resolvedTitle = titleFromBlocks(blocks, article.title);
+    if (!resolvedTitle.trim() || resolvedTitle.trim().toLowerCase() === "new article") {
+      setEditorMode("design");
+      setResult({ error: "Add a meaningful lesson title before publishing." });
+      return;
+    }
+    if (!article.content.trim() || !article.group.trim() || !article.category.trim() || !lines(article.authors).length || !blocks.length) {
+      setEditorMode("design");
+      setResult({ error: "Complete the summary, group, category, author, and at least one lesson block before publishing." });
+      return;
+    }
+    const incompleteQuiz = blocks.find((block) => block.type === "quiz" && block.quizItems !== undefined && (
+      block.quizItems.length === 0 || block.quizItems.some((question) =>
+        !question.question.trim() || question.options.filter((option) => option.trim()).length < 2 ||
+        !question.correct.some((answer) => Number.isInteger(answer) && Boolean(question.options[answer]?.trim())),
+      )
+    ));
+    if (incompleteQuiz) {
+      setEditorMode("design");
+      setSelectedId(incompleteQuiz.id);
+      setResult({ error: "Complete every authored quiz question, add at least two answer options, and mark a correct answer before publishing." });
+      return;
+    }
     const normalizedBlocks = ensureTitleBlock(blocks, resolvedTitle);
     const articleForSave: ArticleDraft = {
       ...article,
@@ -1648,6 +1934,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
             content: articleForSave.content,
             order: Number(articleForSave.order) || 1,
             group: articleForSave.group,
+            status: "published",
           };
           const index = current.findIndex((item) => item.category_id === nextLesson.category_id && item.id === nextLesson.id);
           if (index >= 0) {
@@ -1657,8 +1944,18 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           }
           return [...current, nextLesson];
         });
+        setLessonDrafts((current) => current.filter((draft) => draft.id !== selectedDraftId && !(draft.course.id === course.id && draft.article.slug === articleForSave.slug)));
+        setSelectedDraftId("");
+        setDraftSaved(false);
+        setHasUnsavedChanges(false);
+        setLoadedFilePath(`${course.id}/${articleForSave.slug}.mdx`);
       }
-      setResult(editingExistingArticle && payload.ok ? { ...payload, saved: true } : payload);
+      setResult(payload.ok ? {
+        ...payload,
+        saved: true,
+        message: editingExistingArticle ? "Lesson update published. Learners can now see the latest version." : "Lesson published and added to the learner library.",
+        lessonUrl: `/lessons/${course.id}/${articleForSave.slug}`,
+      } : payload);
     } catch (error) {
       setResult({ error: error instanceof Error ? error.message : "Failed to create article." });
     } finally {
@@ -1667,23 +1964,13 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
   }
 
   return (
-    <div className={`min-h-screen text-slate-950 ${isPlatformAdminWorkspace ? "bg-[#f8faff]" : isCourseWorkspace ? "bg-slate-50" : "bg-[#eef1fb]"}`}>
-      {isTeacherWorkspace ? (teacherChromeExpanded ? (
-      <header className="sticky top-0 z-50 flex min-h-[68px] items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-7">
-        <SarmadLogo variant="light" />
-        <div className="flex items-center gap-3">
-          <WorkspaceLogoutButton />
-          <span className="hidden text-sm text-slate-600 sm:inline">Teacher workspace</span>
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-xs font-semibold text-indigo-700" aria-label={`Signed in as ${displayName}`}>
-            {(session?.user?.fullname?.trim() || displayName).split(/[\s@]/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("")}
-          </span>
-        </div>
-      </header>
-      ) : null) : isPlatformAdminWorkspace ? <header className="sticky top-0 z-50 border-b border-[#dbe4ef] bg-white shadow-sm">
+    <div className={`min-h-screen text-slate-950 ${isPlatformAdminWorkspace ? "bg-[#f8faff]" : isTeacherWorkspace ? "bg-[#f4f7fd]" : isCourseWorkspace ? "bg-slate-50" : "bg-[#eef1fb]"}`}>
+      {isTeacherWorkspace && <TeacherSidebarControl collapsed={teacherSidebarCollapsed} onClick={toggleTeacherSidebar} floating centered />}
+      {isTeacherWorkspace ? (teacherChromeExpanded ? <TeacherWorkspaceChrome displayName={displayName} current="Lesson builder" detail={activeSection === "editor" ? article.title : undefined} /> : null) : isPlatformAdminWorkspace ? <header className="sticky top-0 z-50 border-b border-[#dbe4ef] bg-white shadow-sm">
         <div className="grid min-h-16 grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)]">
           <div className="flex min-h-14 items-center gap-3 border-b border-[#dbe4ef] bg-[#eef3fa] px-4 lg:min-h-16 lg:border-b-0 lg:border-r lg:px-5">{!sidebarOpen && <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Open admin navigation" className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-[#607b9f] hover:bg-white"><Menu className="h-4 w-4" /></button>}<SarmadLogo variant="light" /></div>
           <div className="flex min-w-0 items-center gap-3 px-4 py-2 sm:px-6">
-            <div className="hidden shrink-0 items-center gap-2 text-sm text-[#607b9f] sm:flex"><Home className="h-4 w-4" /><ChevronRight className="h-3.5 w-3.5 text-slate-300" /><span className="font-medium text-slate-700">{adminWorkspace === "home" ? "Overview" : adminWorkspace === "courses" ? "Courses" : adminWorkspace === "users" ? "Users" : adminWorkspace === "teachers" ? "Teachers" : adminWorkspace === "roles" ? "Roles" : "Permissions"}</span></div>
+            <div className="hidden shrink-0 items-center gap-2 text-sm text-[#607b9f] sm:flex"><Home className="h-4 w-4" /><ChevronRight className="h-3.5 w-3.5 text-slate-300" />{(adminWorkspace === "blog" || adminWorkspace === "blog-sites") && <><span>Blogs</span><ChevronRight className="h-3.5 w-3.5 text-slate-300" /></>}<span className="font-medium text-slate-700">{adminWorkspace === "billing" ? "Billing and pricing" : adminWorkspace === "blog" ? "Blog review" : adminWorkspace === "blog-sites" ? "Site requests" : adminWorkspace === "home" ? "Overview" : adminWorkspace === "courses" ? "Courses" : adminWorkspace === "users" ? "Users" : adminWorkspace === "teachers" ? "Teachers" : adminWorkspace === "roles" ? "Roles" : "Permissions"}</span></div>
             <form onSubmit={(event) => { event.preventDefault(); const term = adminGlobalSearch.trim(); if (term) { openWorkspace("users"); setAccessSearch(term); } }} className="relative ml-auto flex min-w-0 max-w-[420px] flex-1 items-center">
               <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[#607b9f]" />
               <input value={adminGlobalSearch} onChange={(event) => setAdminGlobalSearch(event.target.value)} placeholder="Search users by name or email" aria-label="Search users" className="h-9 w-full rounded-md border border-[#d7e1ee] bg-white pl-9 pr-3 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100" />
@@ -1746,7 +2033,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
         </button>
       )}
 
-      <div className={`${isPlatformAdminWorkspace && !isCourseWorkspace ? "hidden" : ""} ${isTeacherWorkspace && !teacherChromeExpanded ? "hidden" : "z-40 px-4 py-2 lg:sticky lg:top-16"} ${isTeacherWorkspace ? "border-b border-slate-200 bg-white shadow-sm sm:px-7" : isCourseWorkspace ? "bg-slate-50 shadow-sm" : "bg-[#eef1fb] shadow-sm"}`}>
+      <div className={`${isTeacherWorkspace || (isPlatformAdminWorkspace && !isCourseWorkspace) ? "hidden" : "z-40 px-4 py-2 lg:sticky lg:top-16"} ${isCourseWorkspace ? "bg-slate-50 shadow-sm" : "bg-[#eef1fb] shadow-sm"}`}>
         <nav className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2 text-sm leading-6 text-slate-500 ${isTeacherWorkspace ? "" : "rounded-xl border border-slate-200 bg-white px-3 py-3 font-black shadow-sm sm:px-4"}`} aria-label="Workspace navigation">
           {isCourseWorkspace && !isTeacherWorkspace && !sidebarOpen && (
             <button
@@ -1773,6 +2060,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
               <div className="flex basis-full gap-1 overflow-x-auto border-t border-slate-100 pt-2 lg:hidden">
                 <Link href="/dashboard/teacher" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><Compass className="h-4 w-4" />Overview</Link>
                 <Link href="/dashboard/teacher/lesson-builder" aria-current="page" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700"><BookOpenCheck className="h-4 w-4" />Lesson builder</Link>
+                <Link href="/dashboard/teacher/curriculum" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><ListChecks className="h-4 w-4" />Curriculum</Link>
+                <Link href="/dashboard/teacher/assignments" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><ClipboardList className="h-4 w-4" />Assignments</Link>
+                <Link href="/dashboard/teacher/progress" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><Activity className="h-4 w-4" />Progress</Link>
                 <Link href="/courses" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><LibraryBig className="h-4 w-4" />Course catalog</Link>
                 <Link href="/lessons" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs text-slate-600 hover:bg-slate-50"><PlayCircle className="h-4 w-4" />Learner preview</Link>
               </div>
@@ -1839,10 +2129,10 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       <div className={`grid min-h-[calc(100vh-8rem)] grid-cols-1 transition-[grid-template-columns] duration-300 ${isTeacherWorkspace ? teacherChromeExpanded ? `mx-auto max-w-[1600px] bg-white lg:my-5 lg:rounded-xl lg:border lg:border-slate-200 ${activeSection === "editor" ? "lg:grid-cols-[255px_minmax(0,1fr)_300px]" : "lg:grid-cols-[255px_minmax(0,1fr)]"}` : `w-full max-w-none bg-white ${activeSection === "editor" ? "lg:grid-cols-[minmax(0,1fr)_300px]" : ""}` : sidebarOpen ? (isCourseWorkspace && activeSection === "editor" ? "lg:grid-cols-[260px_minmax(0,1fr)_300px]" : isPlatformAdminWorkspace ? "lg:grid-cols-[240px_minmax(0,1fr)]" : "lg:grid-cols-[260px_minmax(0,1fr)]") : (isCourseWorkspace && activeSection === "editor" ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "")}`}>
         {sidebarOpen && !isTeacherWorkspace && <button className="fixed inset-0 z-[60] bg-slate-950/45 lg:hidden" aria-label="Hide dashboard navigation" onClick={() => setSidebarOpen(false)} />}
         <aside id="lesson-builder-sidebar" className={isTeacherWorkspace
-          ? teacherChromeExpanded ? "hidden border-r border-slate-200 bg-white text-slate-700 lg:flex lg:flex-col" : "hidden"
+          ? teacherChromeExpanded ? "hidden border-r-2 border-[#bdcbe0] bg-[#f4f7fc] text-slate-700 shadow-[2px_0_10px_rgba(15,23,42,0.05)] lg:flex lg:flex-col" : "hidden"
           : `fixed left-0 top-16 bottom-0 z-[70] ${isPlatformAdminWorkspace ? "w-[240px]" : "w-[260px]"} overflow-y-auto border-r transition-transform duration-300 lg:sticky lg:top-16 lg:bottom-auto lg:z-auto lg:h-[calc(100vh-4rem)] lg:w-auto ${isCourseWorkspace || isPlatformAdminWorkspace ? "border-[#dbe4ef] bg-[#eef3fa] text-slate-700" : "border-[#2f4354] bg-[#243848] text-neutral-300"} ${sidebarOpen ? "translate-x-0 lg:block" : "-translate-x-full lg:hidden"}`}>
           <div className={`${isPlatformAdminWorkspace ? "hidden" : "flex items-center border-b py-3 pl-3 pr-4"} ${isTeacherWorkspace ? "min-h-[88px] border-slate-200 bg-white" : isCourseWorkspace ? "gap-3 border-slate-200 bg-white" : isPlatformAdminWorkspace ? "min-h-[76px] gap-3 border-[#dbe4ef] bg-[#eef3fa]" : "gap-4 border-[#2f4354] bg-[#1f3241] pl-1 pr-6"}`}>
-            {isTeacherWorkspace ? <div className="flex min-w-0 flex-1 items-start justify-between gap-2 px-2"><div><SarmadLogo variant="light" /><p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Teacher workspace</p></div><button type="button" onClick={() => setTeacherChromeExpanded(false)} aria-label="Collapse workspace sidebar and header" title="Collapse workspace" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><X className="h-4 w-4" /></button></div> : <>
+            {isTeacherWorkspace ? <div className="flex min-w-0 flex-1 items-start gap-2 px-2"><div><SarmadLogo variant="light" /><p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Teacher workspace</p></div></div> : <>
               {isPlatformAdminWorkspace ? <div className="min-w-0"><SarmadLogo variant="light" /><p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-[#607b9f]">Platform admin</p></div> : <>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700"><Sparkles className="h-5 w-5" /></span>
               <div className="min-w-0 flex-1">
@@ -1866,6 +2156,9 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
             <nav aria-label="Teacher navigation" className="grid gap-1 px-3 py-3">
               <Link href="/dashboard/teacher" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><Compass className="h-[18px] w-[18px]" />Overview</Link>
               <button onClick={() => setActiveSection("course")} aria-current="page" className="flex min-h-11 items-center gap-3 rounded-md bg-indigo-50 px-3 text-left text-sm font-semibold text-indigo-700"><BookOpenCheck className="h-[18px] w-[18px]" />Lesson builder</button>
+              <Link href="/dashboard/teacher/curriculum" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><ListChecks className="h-[18px] w-[18px]" />Curriculum</Link>
+              <Link href="/dashboard/teacher/assignments" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><ClipboardList className="h-[18px] w-[18px]" />Assignments</Link>
+              <Link href="/dashboard/teacher/progress" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><Activity className="h-[18px] w-[18px]" />Progress &amp; results</Link>
               <Link href="/courses" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><LibraryBig className="h-[18px] w-[18px]" />Course catalog</Link>
               <Link href="/lessons" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-indigo-700"><PlayCircle className="h-[18px] w-[18px]" />Learner preview</Link>
             </nav>
@@ -1881,6 +2174,15 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
             <button onClick={openAdminHome} aria-current={adminWorkspace === "home" ? "page" : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "home" ? "bg-[#373dbb] text-white" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><LayoutDashboard className="h-[18px] w-[18px]" />Overview</button>
             <button onClick={() => openWorkspace("users")} aria-current={adminWorkspace === "users" ? "page" : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "users" ? "bg-[#e1e9fb] text-[#373dbb]" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><Users className="h-[18px] w-[18px]" />Users</button>
             <button onClick={() => openWorkspace("courses")} aria-current={adminWorkspace === "courses" ? "page" : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "courses" ? "bg-[#e1e9fb] text-[#373dbb]" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><BookOpen className="h-[18px] w-[18px]" />Courses</button>
+            <section className="pt-1">
+              <button type="button" onClick={() => setBlogsOpen(!blogsOpen)} aria-expanded={blogsOpen} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "blog" || adminWorkspace === "blog-sites" ? "bg-[#e1e9fb] text-[#373dbb]" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><Newspaper className="h-[18px] w-[18px]" /><span className="flex-1">Blogs</span><ChevronDown className={`h-4 w-4 transition ${blogsOpen ? "rotate-180" : ""}`} /></button>
+              {blogsOpen && <div className="ml-9 mt-1 grid gap-1 border-l border-[#d5dfeb] pl-3">
+                <Link href="/dashboard/admin/blog" aria-current={adminWorkspace === "blog" ? "page" : undefined} className={`rounded px-2 py-2 text-sm ${adminWorkspace === "blog" ? "bg-white font-semibold text-[#373dbb]" : "text-slate-600 hover:bg-white"}`}>Blog review</Link>
+                <Link href="/dashboard/admin/blog-sites" aria-current={adminWorkspace === "blog-sites" ? "page" : undefined} className={`rounded px-2 py-2 text-sm ${adminWorkspace === "blog-sites" ? "bg-white font-semibold text-[#373dbb]" : "text-slate-600 hover:bg-white"}`}>Site requests</Link>
+                <Link href="/dashboard/admin/blog-feedback" aria-current={adminWorkspace === "blog-feedback" ? "page" : undefined} className={`rounded px-2 py-2 text-sm ${adminWorkspace === "blog-feedback" ? "bg-white font-semibold text-[#373dbb]" : "text-slate-600 hover:bg-white"}`}>Comments &amp; Feedback</Link>
+              </div>}
+            </section>
+            <Link href="/dashboard/admin/billing" aria-current={adminWorkspace === "billing" ? "page" : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "billing" ? "bg-[#e1e9fb] text-[#373dbb]" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><CreditCard className="h-[18px] w-[18px]" />Billing and pricing</Link>
             <button onClick={openTeacherUsers} aria-current={adminWorkspace === "teachers" ? "page" : undefined} className={`flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm font-semibold transition ${adminWorkspace === "teachers" ? "bg-[#e1e9fb] text-[#373dbb]" : "text-slate-700 hover:bg-white hover:text-[#373dbb]"}`}><GraduationCap className="h-[18px] w-[18px]" />Teachers</button>
             <button type="button" disabled title="Institution management is not available yet" className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-slate-400"><Globe className="h-[18px] w-[18px]" />Institutions</button>
             <button type="button" disabled title="Reports are not available yet" className="flex min-h-11 w-full cursor-not-allowed items-center gap-3 rounded-md px-3 text-left text-sm font-medium text-slate-400"><Activity className="h-[18px] w-[18px]" />Reports</button>
@@ -1893,7 +2195,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           )}
         </aside>
 
-        <main className="min-w-0 overflow-x-hidden">
+        <main className={`min-w-0 ${isTeacherWorkspace ? "overflow-x-clip" : "overflow-x-hidden"}`}>
           {isCourseWorkspace ? (
           <>
           <div className="space-y-5 px-4 pb-6 pt-4">
@@ -1902,8 +2204,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
               <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">Lesson creation</p>
-                  <h2 className="mt-1 text-xl font-bold text-slate-950">Build a lesson, one step at a time</h2>
-                  <p className="mt-1 text-sm text-slate-600">Choose where the lesson belongs, then open an article or create a new one.</p>
+                  <h2 className="mt-1 text-lg font-semibold text-slate-950">Build a lesson, one step at a time</h2>
+                  <p className="mt-1 text-[13px] text-slate-600">Choose where the lesson belongs, then open an article or create a new one.</p>
                 </div>
                 <span className="text-xs font-semibold text-slate-500">Step {{ course: 1, subject: 2, courseList: 3, article: 4 }[activeSection]} of 4</span>
               </div>
@@ -1917,7 +2219,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                   </button>;
                 })}
               </ol>
-              <div className="mt-4 flex items-center gap-3"><span className="shrink-0 text-xs font-medium text-slate-500">Setup progress</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Course setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={builderProgress}><div className="h-full rounded-full bg-[#373dbb] transition-all" style={{ width: `${builderProgress}%` }} /></div><span className="w-9 text-right text-xs font-semibold text-[#526b8b]">{builderProgress}%</span></div>
+              <div className="mt-4 flex items-center gap-3"><span className="shrink-0 text-xs font-medium text-slate-500">Setup progress</span><div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Course setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={builderProgress}><div className={`h-full rounded-full transition-all ${builderProgressTone}`} style={{ width: `${builderProgress}%` }} /></div><span className="w-9 text-right text-xs font-semibold text-[#526b8b]">{builderProgress}%</span></div>
             </section>
           )}
           {isPlatformAdminWorkspace && activeSection !== "editor" && <section className="grid gap-3 sm:grid-cols-3" aria-label="Course builder progress">
@@ -1928,11 +2230,11 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
             ].map(({ label, value, detail, icon: Icon, tone }) => <div key={label} className="flex items-center gap-3 rounded-md border border-[#dbe4ef] bg-white p-3.5"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${tone}`}><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><span className="block text-xs font-medium text-slate-500">{label}</span><span className="mt-0.5 block text-xl font-bold leading-none text-slate-950">{value.toLocaleString()}</span><span className="mt-1 block text-[11px] text-slate-500">{detail}</span></span></div>)}
           </section>}
           {activeSection === "course" && (
-            <section className="rounded-md border border-[#dbe4ef] bg-white p-4 sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <section className={`rounded-md border border-[#dbe4ef] p-3 sm:p-4 ${isTeacherWorkspace ? "bg-[#fbfcff]" : "bg-white"}`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#e6ebf4] pb-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 1 · Learning area</p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-950">Choose a domain</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#607b9f]">Step 1 · Learning area</p>
+                  <h2 className="mt-1 text-base font-bold text-slate-950">Choose a domain</h2>
                 </div>
                 {!isTeacherWorkspace && <button onClick={openCreateDomain} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-indigo-700">
                   <FolderPlus className="h-4 w-4" />
@@ -1942,24 +2244,24 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
               {taxonomyError && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-600">{taxonomyError}</div>}
               {taxonomyLoading && <div className="mb-4 rounded-xl bg-slate-50 px-4 py-3 text-sm font-bold text-slate-500">Loading domains...</div>}
               <div className="overflow-hidden rounded-lg border border-slate-200">
-                <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] divide-x divide-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 sm:grid">
+                <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] divide-x divide-white/25 bg-indigo-700 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-white sm:grid">
                   <span>Domain</span>
                   <span>Fields</span>
                   <span>Courses</span>
                   <span>Open</span>
                 </div>
-                {domainRows.map((item, index) => {
+                {domainRows.map((item) => {
                   const categoryCourses = courseList.filter((courseItem) => courseCategoryOf(courseItem) === item.name);
                   const fieldCount = item.id
                     ? contentFields.filter((field) => String(field.domain_id) === item.id).length
                     : new Set(categoryCourses.map((courseItem) => courseSubjectOf(courseItem))).size;
                   const subjectCount = new Set(categoryCourses.map((courseItem) => courseSubjectOf(courseItem))).size;
                   return (
-                  <button key={`${item.source}-${item.id || item.name}`} onClick={() => selectDomain(item)} className={`mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none ${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"}`}>
+                  <button key={`${item.source}-${item.id || item.name}`} onClick={() => selectDomain(item)} className="mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none">
                     <span className="w-full truncate py-1.5 font-bold text-slate-900 sm:px-3 sm:py-0">{item.name}</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{item.id ? fieldCount : subjectCount} fields</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{categoryCourses.length} courses</span>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Choose <ChevronRight className="h-3.5 w-3.5" /></span>
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#607b9f] px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Choose <ChevronRight className="h-3.5 w-3.5" /></span>
                   </button>
                   );
                 })}
@@ -1968,11 +2270,11 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           )}
 
           {activeSection === "subject" && (
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <section className={`rounded-lg border border-[#dbe4ef] p-3 sm:p-4 ${isTeacherWorkspace ? "bg-[#fbfcff]" : "bg-white shadow-sm"}`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#e6ebf4] pb-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 2 · {selectedCourseCategory}</p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-950">Choose a field</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#607b9f]">Step 2 · {selectedCourseCategory}</p>
+                  <h2 className="mt-1 text-base font-bold text-slate-950">Choose a field</h2>
                 </div>
                 {!isTeacherWorkspace && <button onClick={openCreateField} disabled={!selectedCourseCategory} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50">
                   <FolderPlus className="h-4 w-4" />
@@ -1981,20 +2283,20 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
               </div>
               {taxonomyError && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-bold text-red-600">{taxonomyError}</div>}
               <div className="overflow-hidden rounded-lg border border-slate-200">
-                <div className="hidden grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] divide-x divide-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 sm:grid">
+                <div className="hidden grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] divide-x divide-white/25 bg-indigo-700 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-white sm:grid">
                   <span>Field</span>
                   <span>Courses</span>
                   <span>Domain</span>
                   <span>Open</span>
                 </div>
-                {subjectRows.map((item, index) => {
+                {subjectRows.map((item) => {
                   const subjectCourses = courseList.filter((courseItem) => courseCategoryOf(courseItem) === selectedCourseCategory && courseSubjectOf(courseItem) === item.name);
                   return (
-                  <button key={`${item.source}-${item.id || item.name}`} onClick={() => selectSubject(item.name, item.id)} className={`mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none ${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"}`}>
+                  <button key={`${item.source}-${item.id || item.name}`} onClick={() => selectSubject(item.name, item.id)} className="mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none">
                     <span className="w-full truncate py-1.5 font-bold text-slate-900 sm:px-3 sm:py-0">{item.name}</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{subjectCourses.length} courses</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{selectedCourseCategory}</span>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Choose <ChevronRight className="h-3.5 w-3.5" /></span>
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#607b9f] px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Choose <ChevronRight className="h-3.5 w-3.5" /></span>
                   </button>
                   );
                 })}
@@ -2003,11 +2305,11 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           )}
 
           {activeSection === "courseList" && (
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <section className={`rounded-lg border border-[#dbe4ef] p-3 sm:p-4 ${isTeacherWorkspace ? "bg-[#fbfcff]" : "bg-white shadow-sm"}`}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#e6ebf4] pb-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Step 3 · {selectedCourseCategory} / {selectedSubject}</p>
-                  <h2 className="mt-1 text-lg font-bold text-slate-950">Choose a course</h2>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#607b9f]">Step 3 · {selectedCourseCategory} / {selectedSubject}</p>
+                  <h2 className="mt-1 text-base font-bold text-slate-950">Choose a course</h2>
                 </div>
                 {!isTeacherWorkspace && <button onClick={startNewCourse} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-xs font-black text-white shadow-sm hover:bg-indigo-700">
                   <FolderPlus className="h-4 w-4" />
@@ -2015,20 +2317,20 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                 </button>}
               </div>
               <div className="overflow-hidden rounded-lg border border-slate-200">
-                <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] divide-x divide-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 sm:grid">
+                <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] divide-x divide-white/25 bg-indigo-700 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-white sm:grid">
                   <span>Course</span>
                   <span>Slug</span>
                   <span>Folder</span>
                   <span>Open</span>
                 </div>
-                {courseRows.map((item, index) => (
-                  <button key={item.id} onClick={() => selectExistingCourse(item.id)} className={`mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none ${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"}`}>
+                {courseRows.map((item) => {
+                  return <button key={item.id} onClick={() => selectExistingCourse(item.id)} className="mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/70 sm:m-0 sm:w-full sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none">
                     <span className="w-full truncate py-1.5 font-bold text-slate-900 sm:px-3 sm:py-0">{item.name}</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{item.slug}</span>
                     <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">content/lessons/{item.id}</span>
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Articles <ChevronRight className="h-3.5 w-3.5" /></span>
-                  </button>
-                ))}
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#607b9f] px-3 py-1.5 text-xs font-semibold text-white sm:mt-0 sm:justify-self-start">Articles <ChevronRight className="h-3.5 w-3.5" /></span>
+                  </button>;
+                })}
                 {courseRows.length === 0 && (
                   <div className="border-t border-slate-200 bg-white px-4 py-6 text-sm font-bold text-slate-500">
                     No courses yet for this subject. Create the first course above.
@@ -2051,7 +2353,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                 </button>
               </div>
               <div className="overflow-hidden rounded-lg border border-slate-200">
-                <div className="hidden grid-cols-[50px_minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto] divide-x divide-slate-200 bg-slate-50 px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 sm:grid">
+                <div className="hidden grid-cols-[50px_minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto] divide-x divide-white/25 bg-[#6878cc] px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-white sm:grid">
                   <span>Order</span>
                   <span>Article</span>
                   <span>Group</span>
@@ -2059,11 +2361,11 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                   <span>Open</span>
                 </div>
                 {articleRows.length > 0 ? (
-                  articleRows.map((item, index) => (
-                    <button key={item.id} onClick={() => selectArticleRow(item)} className={`mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 sm:m-0 sm:w-full sm:grid-cols-[50px_minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none ${index % 2 === 0 ? "bg-white" : "bg-slate-50/60"}`}>
+                  articleRows.map((item) => (
+                    <button key={item.id} onClick={() => selectArticleRow(item)} className="mx-2 my-2 grid w-[calc(100%-1rem)] cursor-pointer grid-cols-1 items-start divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white px-4 py-2 text-left text-sm text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 sm:m-0 sm:w-full sm:grid-cols-[50px_minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_auto] sm:items-center sm:gap-0 sm:divide-x sm:divide-y-0 sm:rounded-none sm:border-x-0 sm:border-b-0 sm:border-t sm:py-3 sm:shadow-none">
                       <span className="w-full py-1.5 font-bold text-slate-500 sm:px-3 sm:py-0">#{item.order}</span>
                       <span className="min-w-0 py-1.5 sm:px-3 sm:py-0">
-                        <span className="block font-bold text-slate-900">{item.title}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-bold text-slate-900">{item.title}<span className={`rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${item.status === "draft" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}>{item.status === "draft" ? item.draftPublished ? "Unpublished changes" : "Draft" : "Published"}</span></span>
                         <span className="block truncate text-xs text-slate-500">{item.content}</span>
                       </span>
                       <span className="w-full truncate py-1.5 sm:px-3 sm:py-0">{item.group}</span>
@@ -2082,15 +2384,21 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
 
           {activeSection === "editor" && (
           <>
-          <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+          <div className={`flex flex-wrap items-center justify-between gap-3 py-1 ${isTeacherWorkspace && !teacherChromeExpanded ? "sticky top-0 z-40 -mx-4 border-b border-slate-200 bg-white/95 px-4 py-2 shadow-sm backdrop-blur" : ""}`}>
             <div className="flex min-w-0 items-center gap-3">
-              {isTeacherWorkspace && !teacherChromeExpanded && <button type="button" onClick={() => setTeacherChromeExpanded(true)} aria-label="Expand workspace sidebar and header" aria-expanded={false} aria-controls="lesson-builder-sidebar" title="Expand workspace" className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><Menu className="h-4 w-4" /></button>}
               {isTeacherWorkspace && <button type="button" onClick={returnToArticleList} className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 hover:text-indigo-900"><ArrowLeft className="h-4 w-4" />Back to articles</button>}
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <button onClick={createArticle} disabled={saving} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-3 text-xs font-black text-white transition hover:bg-indigo-700 disabled:opacity-60">
+              <button type="button" onClick={() => setEditorMode("lesson")} disabled={loadingArticle} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-wait disabled:opacity-60">
+                <Eye className="h-4 w-4" />Preview
+              </button>
+              <button type="button" onClick={saveArticleDraft} disabled={saving || loadingArticle} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 disabled:cursor-wait disabled:opacity-60">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                {editingExistingArticle ? "Update lesson" : "Create lesson"}
+                Save draft
+              </button>
+              <button type="button" onClick={createArticle} disabled={saving || loadingArticle} className="inline-flex h-9 shrink-0 items-center gap-2 rounded-md bg-indigo-600 px-3 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-60">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookOpenCheck className="h-4 w-4" />}
+                {editingExistingArticle ? "Publish update" : "Publish lesson"}
               </button>
             </div>
           </div>
@@ -2115,11 +2423,16 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                     <BookOpen className="h-3.5 w-3.5" />Lesson
                   </button>
                 </div>
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-emerald-700"><CheckCircle2 className="h-4 w-4" />Draft in progress</span>
+                <span className={`inline-flex items-center gap-2 text-xs font-medium ${loadingArticle ? "text-slate-500" : draftSaved ? "text-amber-700" : editingExistingArticle ? hasUnsavedChanges ? "text-amber-700" : "text-emerald-700" : "text-slate-500"}`}>{loadingArticle ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}{loadingArticle ? "Loading lesson…" : draftSaved ? editingExistingArticle ? "Unpublished changes saved" : "Draft saved" : editingExistingArticle ? hasUnsavedChanges ? "Unsaved edits" : "Published" : hasUnsavedChanges ? "Unsaved draft" : "Draft in progress"}</span>
               </div>
             </div>
             <div className="space-y-4 p-4 sm:p-5">
-            {editorMode === "design" ? <>
+            {loadingArticle ? (
+              <div className="flex min-h-56 items-center justify-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-5 text-sm font-medium text-slate-600" role="status" aria-live="polite">
+                <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                Loading saved lesson content…
+              </div>
+            ) : editorMode === "design" ? <>
             <button type="button" onClick={() => setLessonSetupOpen(true)} className="flex min-h-12 w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-indigo-200 hover:bg-indigo-50/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-700"><Pencil className="h-3.5 w-3.5" /></span>
               <span className="shrink-0 text-xs font-semibold text-slate-800">Lesson setup</span>
@@ -2373,7 +2686,7 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                   <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">Student view</p>
-                      <p className="mt-1 text-xs text-slate-500">Preview of the lesson as learners will read it.</p>
+                      <p className="mt-1 text-xs text-slate-500">Learner view with the same lesson components and interactive quiz.</p>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200"><BookOpen className="h-3.5 w-3.5 text-indigo-600" />{article.group || "Lesson"}</span>
                   </div>
@@ -2389,6 +2702,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
           )}
           </div>
           </>
+          ) : (adminWorkspace === "blog" || adminWorkspace === "blog-sites" || adminWorkspace === "blog-feedback" || adminWorkspace === "billing") ? (
+            workspaceContent
           ) : adminWorkspace === "home" ? (
             <AdminOverview onOpenCourses={() => openWorkspace("courses")} onOpenTeachers={openTeacherUsers} />
           ) : adminWorkspace === "courses" ? (
@@ -2405,9 +2720,18 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                   <span className="inline-flex items-center gap-2 rounded-md border border-[#dbe4ef] bg-white px-3 py-2 text-xs font-semibold text-[#526b8b]"><Activity className="h-4 w-4 text-[#607b9f]" />{accessTotal.toLocaleString()} records</span>
                 </div>
                 {isUserDirectory && <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-md border border-[#dbe4ef] bg-white p-4"><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500">{adminWorkspace === "teachers" ? "Teachers" : "Total users"}</span><span className="grid h-8 w-8 place-items-center rounded-md bg-[#eaf0fb] text-[#607b9f]"><Users className="h-4 w-4" /></span></div><p className="mt-2 text-2xl font-bold text-slate-950">{currentUsers.length.toLocaleString()}</p><p className="mt-1 text-xs text-slate-500">Matching current filters</p></div>
-                  <div className="rounded-md border border-[#dbe4ef] bg-white p-4"><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500">Verified</span><span className="grid h-8 w-8 place-items-center rounded-md bg-emerald-50 text-emerald-700"><BadgeCheck className="h-4 w-4" /></span></div><p className="mt-2 text-2xl font-bold text-slate-950">{verifiedDirectoryUsers.toLocaleString()}</p><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${directoryVerificationRate}%` }} /></div><p className="mt-1 text-[11px] text-slate-500">{directoryVerificationRate}% of listed accounts</p></div>
-                  <div className="rounded-md border border-[#dbe4ef] bg-white p-4"><div className="flex items-center justify-between"><span className="text-xs font-medium text-slate-500">Awaiting verification</span><span className="grid h-8 w-8 place-items-center rounded-md bg-amber-50 text-amber-700"><TriangleAlert className="h-4 w-4" /></span></div><p className="mt-2 text-2xl font-bold text-slate-950">{pendingDirectoryUsers.toLocaleString()}</p><p className="mt-1 text-xs text-slate-500">Accounts needing confirmation</p></div>
+                  <div className={`flex items-stretch gap-3 rounded-lg border p-4 shadow-sm ${adminWorkspace === "teachers" ? "border-teal-200/80 bg-teal-50/55" : "border-blue-200/80 bg-blue-50/55"}`}>
+                    <span className="flex shrink-0 items-center border-r border-slate-300/70 pr-3"><span className={`grid h-9 w-9 place-items-center rounded-md ${adminWorkspace === "teachers" ? "bg-teal-100/80 text-teal-700" : "bg-blue-100/80 text-blue-700"}`}><Users className="h-4 w-4" /></span></span>
+                    <div className="min-w-0 flex-1"><p className="text-xs font-medium text-slate-500">{adminWorkspace === "teachers" ? "Teachers" : "Total users"}</p><p className="mt-1 text-2xl font-bold leading-none text-slate-950">{currentUsers.length.toLocaleString()}</p><p className="mt-2 border-t border-slate-300/60 pt-2 text-[11px] text-slate-500">Matching current filters</p></div>
+                  </div>
+                  <div className="flex items-stretch gap-3 rounded-lg border border-emerald-200/80 bg-emerald-50/55 p-4 shadow-sm">
+                    <span className="flex shrink-0 items-center border-r border-slate-300/70 pr-3"><span className="grid h-9 w-9 place-items-center rounded-md bg-emerald-100/80 text-emerald-700"><BadgeCheck className="h-4 w-4" /></span></span>
+                    <div className="min-w-0 flex-1"><p className="text-xs font-medium text-slate-500">Verified</p><p className="mt-1 text-2xl font-bold leading-none text-slate-950">{verifiedDirectoryUsers.toLocaleString()}</p><div className="mt-2 border-t border-slate-300/60 pt-2"><div className="h-1.5 overflow-hidden rounded-full bg-white/80"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: `${directoryVerificationRate}%` }} /></div><p className="mt-1 text-[11px] text-slate-500">{directoryVerificationRate}% of listed accounts</p></div></div>
+                  </div>
+                  <div className="flex items-stretch gap-3 rounded-lg border border-amber-200/80 bg-amber-50/60 p-4 shadow-sm">
+                    <span className="flex shrink-0 items-center border-r border-slate-300/70 pr-3"><span className="grid h-9 w-9 place-items-center rounded-md bg-amber-100/80 text-amber-700"><TriangleAlert className="h-4 w-4" /></span></span>
+                    <div className="min-w-0 flex-1"><p className="text-xs font-medium text-slate-500">Awaiting verification</p><p className="mt-1 text-2xl font-bold leading-none text-slate-950">{pendingDirectoryUsers.toLocaleString()}</p><p className="mt-2 border-t border-slate-300/60 pt-2 text-[11px] text-slate-500">Accounts needing confirmation</p></div>
+                  </div>
                 </div>}
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#dbe4ef] bg-white p-3">
                   <label className="relative min-w-0 flex-1 basis-64"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#607b9f]" /><input value={accessSearch} onChange={(event) => setAccessSearch(event.target.value)} placeholder={`Search ${accessTitle.toLowerCase()}...`} className="h-10 w-full rounded-md border border-[#d7e1ee] bg-white pl-9 pr-3 text-sm outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100" /></label>
@@ -2485,12 +2809,12 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
                 <p className="mb-1.5 text-xs font-semibold text-slate-600">Author profile</p>
                 <div className="flex min-h-10 items-center gap-2 rounded-md border border-slate-200 px-3 text-sm text-slate-700"><UserRound className="h-4 w-4 shrink-0 text-indigo-600" /><span className="truncate">{article.authors || "Sarmad Academy"}</span></div>
               </div>
-              <label className="flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600"><input type="checkbox" checked readOnly className="h-4 w-4 rounded border-slate-300 accent-indigo-700" />Show in lesson library</label>
+              <div className="flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600"><span className={`h-2 w-2 shrink-0 rounded-full ${editingExistingArticle ? "bg-emerald-500" : "bg-amber-500"}`} /><span>{editingExistingArticle ? draftSaved ? "Published version stays live; saved edits remain private." : "Currently published in the learner library." : "Hidden from learners until published."}</span></div>
             </div>}
           </section>
           {result && (
             <div className={`rounded-xl border px-4 py-3 text-sm ${result.ok ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>
-              {result.ok ? <span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4" /> {result.saved ? "Saved" : "Created"} {result.mdxPath}</span> : result.error}
+              {result.ok ? <span className="flex flex-wrap items-center gap-x-2 gap-y-1"><CheckCircle2 className="h-4 w-4 shrink-0" /><span>{result.message ?? `${result.saved ? "Saved" : "Published"} ${result.mdxPath ?? ""}`}</span>{result.lessonUrl && <Link href={result.lessonUrl} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Open published lesson</Link>}</span> : result.error}
             </div>
           )}
         </aside>
@@ -2498,43 +2822,51 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
       </div>
 
       {accessModal && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-4">
-          <section className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-slate-950 px-5 py-4 text-white">
-              <div>
-                <p className="text-xs font-black uppercase tracking-wide text-indigo-200">Access Management</p>
-                <h2 className="text-lg font-black">
-                  {accessModal.kind === "user" && "Edit User"}
-                  {accessModal.kind === "role" && (accessModal.item ? "Edit Role" : "Add Role")}
-                  {accessModal.kind === "permission" && (accessModal.item ? "Edit Permission" : "Add Permission")}
-                </h2>
+        <div className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/45 p-4 backdrop-blur-[2px]">
+          <section className="my-auto w-full max-w-lg overflow-hidden rounded-lg border border-[#dbe4ef] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.2)]">
+            <div className="flex items-center justify-between gap-4 border-b border-[#e6ecf4] px-5 py-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#eaf0fb] text-[#373dbb]">
+                  {accessModal.kind === "role" ? <UsersRound className="h-5 w-5" /> : accessModal.kind === "permission" ? <KeyRound className="h-5 w-5" /> : <UserRound className="h-5 w-5" />}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#607b9f]">Administration / Access control</p>
+                  <h2 className="mt-0.5 truncate text-lg font-semibold text-[#172033]">
+                    {accessModal.kind === "user" && "Edit user"}
+                    {accessModal.kind === "role" && (accessModal.item ? "Edit role" : "Create role")}
+                    {accessModal.kind === "permission" && (accessModal.item ? "Edit permission" : "Create permission")}
+                  </h2>
+                </div>
               </div>
-              <button onClick={() => setAccessModal(null)} className="rounded-lg bg-white/10 p-2 hover:bg-white/20" aria-label="Close access editor">
+              <button type="button" onClick={() => setAccessModal(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#373dbb]" aria-label="Close access editor">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="space-y-4 p-5">
+            <div className="space-y-5 p-5 sm:p-6">
+              {accessModal.kind === "role" && <p className="text-sm leading-5 text-[#65748b]">{accessModal.item ? "Update this role’s name. Existing role assignments are preserved." : "Create a role name to organize access across the Sarmad platform."}</p>}
+              {accessModal.kind === "permission" && <p className="text-sm leading-5 text-[#65748b]">{accessModal.item ? "Update the permission identifier or access classification." : "Define a permission code that can be assigned to platform roles."}</p>}
               {accessModal.kind === "user" && (
                 <>
-                  <label className="block text-xs font-black uppercase tracking-wide text-slate-500">Fullname<input value={accessDraft.fullname} onChange={(event) => setAccessDraft((current) => ({ ...current, fullname: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500" /></label>
-                  <label className="block text-xs font-black uppercase tracking-wide text-slate-500">Mobile<input value={accessDraft.mobile} onChange={(event) => setAccessDraft((current) => ({ ...current, mobile: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500" /></label>
+                  <label className="block text-sm font-medium text-slate-700">Full name<input value={accessDraft.fullname} onChange={(event) => setAccessDraft((current) => ({ ...current, fullname: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-md border border-[#d7e1ee] px-3 text-sm text-slate-800 outline-none transition focus:border-[#6570d6] focus:ring-2 focus:ring-[#e7e9ff]" /></label>
+                  <label className="block text-sm font-medium text-slate-700">Mobile<input value={accessDraft.mobile} onChange={(event) => setAccessDraft((current) => ({ ...current, mobile: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-md border border-[#d7e1ee] px-3 text-sm text-slate-800 outline-none transition focus:border-[#6570d6] focus:ring-2 focus:ring-[#e7e9ff]" /></label>
                 </>
               )}
               {accessModal.kind === "role" && (
-                <label className="block text-xs font-black uppercase tracking-wide text-slate-500">Role Name<input value={accessDraft.name} onChange={(event) => setAccessDraft((current) => ({ ...current, name: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500" placeholder="teacher" /></label>
+                <label className="block text-sm font-medium text-slate-700">Role name<input autoFocus value={accessDraft.name} onChange={(event) => setAccessDraft((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-md border border-[#d7e1ee] px-3 text-sm text-slate-800 outline-none transition focus:border-[#6570d6] focus:ring-2 focus:ring-[#e7e9ff]" placeholder="e.g. Course reviewer" /><span className="mt-1.5 block text-xs font-normal text-slate-500">Use a concise name that clearly describes the role.</span></label>
               )}
               {accessModal.kind === "permission" && (
                 <>
-                  <label className="block text-xs font-black uppercase tracking-wide text-slate-500">Permission Code<input value={accessDraft.code} onChange={(event) => setAccessDraft((current) => ({ ...current, code: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500" placeholder="lesson.view.example" /></label>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="block text-xs font-black uppercase tracking-wide text-slate-500">Type<input value={accessDraft.type} onChange={(event) => setAccessDraft((current) => ({ ...current, type: event.target.value }))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-indigo-500" placeholder="page" /></label>
-                    <label className="mt-5 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-black text-slate-700"><input type="checkbox" checked={accessDraft.is_paid} onChange={(event) => setAccessDraft((current) => ({ ...current, is_paid: event.target.checked }))} className="h-4 w-4" /> Paid permission</label>
+                  <label className="block text-sm font-medium text-slate-700">Permission code<input autoFocus value={accessDraft.code} onChange={(event) => setAccessDraft((current) => ({ ...current, code: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-md border border-[#d7e1ee] px-3 font-mono text-sm text-slate-800 outline-none transition focus:border-[#6570d6] focus:ring-2 focus:ring-[#e7e9ff]" placeholder="lesson.view.example" /><span className="mt-1.5 block text-xs font-normal text-slate-500">Use a consistent resource.action format, such as <span className="font-mono text-slate-600">course.edit</span>.</span></label>
+                  <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+                    <label className="block text-sm font-medium text-slate-700">Type<input value={accessDraft.type} onChange={(event) => setAccessDraft((current) => ({ ...current, type: event.target.value }))} className="mt-1.5 min-h-11 w-full rounded-md border border-[#d7e1ee] px-3 text-sm text-slate-800 outline-none transition focus:border-[#6570d6] focus:ring-2 focus:ring-[#e7e9ff]" placeholder="page" /></label>
+                    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-[#d7e1ee] bg-[#f8faff] px-3 text-sm font-medium text-slate-700"><input type="checkbox" checked={accessDraft.is_paid} onChange={(event) => setAccessDraft((current) => ({ ...current, is_paid: event.target.checked }))} className="h-4 w-4 rounded border-slate-300 accent-[#373dbb]" /><span>Paid access</span></label>
                   </div>
                 </>
               )}
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-                <button onClick={() => setAccessModal(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-black text-slate-700 hover:bg-slate-50">Cancel</button>
-                <button onClick={saveAccessEditor} className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-black text-white hover:bg-indigo-700">Save</button>
+              {accessError && <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm text-rose-700">{accessError}</p>}
+              <div className="flex justify-end gap-2 border-t border-[#e6ecf4] pt-4">
+                <button type="button" onClick={() => setAccessModal(null)} className="min-h-10 rounded-md border border-[#d7e1ee] px-4 text-sm font-medium text-[#526b8b] transition hover:bg-[#f8faff]">Cancel</button>
+                <button type="button" onClick={saveAccessEditor} className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#373dbb] px-4 text-sm font-semibold text-white transition hover:bg-[#2f35a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a9afff] focus-visible:ring-offset-2"><Save className="h-4 w-4" />{accessModal.item ? "Save changes" : "Create"}</button>
               </div>
             </div>
           </section>
@@ -2802,6 +3134,8 @@ export default function LessonBuilderClient({ initialCourses, initialLessons, in
 function Editor({ block, update }: { block: LessonBlock; update: (patch: Partial<LessonBlock>) => void }) {
   if (!block) return null;
   const tableEditorRows = block.type === "table" ? parseTableRows(block.rows) : [];
+  const quizItems = block.quizItems ?? [];
+  const updateQuizItems = (next: LessonQuizQuestion[]) => update({ quizItems: next, questions: String(next.length) });
   const updateTableRow = (index: number, field: "operator" | "description", value: string) => {
     const next = tableEditorRows.map((row, rowIndex) => (rowIndex === index ? { ...row, [field]: value } : row));
     update({ rows: stringifyTableRows(next) });
@@ -2841,7 +3175,7 @@ function Editor({ block, update }: { block: LessonBlock; update: (patch: Partial
           </div>
 
           <div className="overflow-hidden rounded-lg border border-gray-200">
-            <div className="grid grid-cols-[42px_minmax(0,0.8fr)_minmax(0,1.2fr)_44px] bg-slate-950 px-2 py-2 text-[11px] font-black uppercase tracking-wide text-white">
+            <div className="grid grid-cols-[42px_minmax(0,0.8fr)_minmax(0,1.2fr)_44px] bg-[#6878cc] px-2 py-2 text-[11px] font-bold uppercase tracking-wide text-white">
               <span>No</span>
               <span>Term</span>
               <span>Description</span>
@@ -2869,12 +3203,31 @@ function Editor({ block, update }: { block: LessonBlock; update: (patch: Partial
         </>
       )}
       {block.type === "quiz" && (
-        <>
-          <label className="block text-xs font-semibold text-gray-600">Title<input value={block.title ?? ""} onChange={(event) => update({ title: event.target.value })} className="mt-1 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
-          <label className="block text-xs font-semibold text-gray-600">Description<textarea value={block.text ?? ""} onChange={(event) => update({ text: event.target.value })} className="mt-1 min-h-20 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
-          <label className="block text-xs font-semibold text-gray-600">Topics<textarea value={block.topics ?? ""} onChange={(event) => update({ topics: event.target.value })} className="mt-1 min-h-16 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
-          <label className="block text-xs font-semibold text-gray-600">Learning<textarea value={block.learning ?? ""} onChange={(event) => update({ learning: event.target.value })} className="mt-1 min-h-16 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
-        </>
+        <div className="space-y-4">
+          <label className="block text-xs font-semibold text-gray-600">Assessment title<input value={block.title ?? ""} onChange={(event) => update({ title: event.target.value })} className="mt-1 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
+          <label className="block text-xs font-semibold text-gray-600">Instructions<textarea value={block.text ?? ""} onChange={(event) => update({ text: event.target.value })} className="mt-1 min-h-16 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="block text-xs font-semibold text-gray-600">Difficulty<select value={block.difficulty ?? "Easy"} onChange={(event) => update({ difficulty: event.target.value as LessonBlock["difficulty"] })} className="mt-1 h-10 w-full rounded-md border border-gray-200 bg-white px-2 text-sm"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+            <label className="block text-xs font-semibold text-gray-600">Duration<input value={block.duration ?? ""} onChange={(event) => update({ duration: event.target.value })} placeholder="5 minutes" className="mt-1 h-10 w-full rounded-md border border-gray-200 px-2 text-sm" /></label>
+            <label className="block text-xs font-semibold text-gray-600">Pass score (%)<input type="number" min={0} max={100} value={block.passScore ?? "70"} onChange={(event) => update({ passScore: event.target.value })} className="mt-1 h-10 w-full rounded-md border border-gray-200 px-2 text-sm" /></label>
+          </div>
+          <label className="block text-xs font-semibold text-gray-600">Topics<textarea value={block.topics ?? ""} onChange={(event) => update({ topics: event.target.value })} placeholder="One topic per line" className="mt-1 min-h-16 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
+          <label className="block text-xs font-semibold text-gray-600">Learning outcomes<textarea value={block.learning ?? ""} onChange={(event) => update({ learning: event.target.value })} placeholder="One outcome per line" className="mt-1 min-h-16 w-full rounded-md border border-gray-200 px-3 py-2 text-sm" /></label>
+
+          <section aria-label="Assessment questions" className="space-y-3 border-t border-slate-200 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-sm font-semibold text-slate-800">Questions</h3><p className="mt-0.5 text-xs font-normal text-slate-500">Select the correct answer for each multiple-choice question.</p></div><button type="button" onClick={() => updateQuizItems([...quizItems, { question: "", options: ["", "", "", ""], correct: [0] }])} className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-[#373dbb] px-3 text-xs font-semibold text-white hover:bg-[#2e34a4]"><Plus className="h-3.5 w-3.5" />Add question</button></div>
+            {!quizItems.length && <p className="rounded-md border border-dashed border-slate-300 bg-slate-50 px-3 py-4 text-xs text-slate-600">No authored questions yet. Add at least one before publishing this quiz.</p>}
+            {quizItems.map((question, questionIndex) => (
+              <article key={`${block.id}-question-${questionIndex}`} className="rounded-md border border-slate-200 bg-white p-3 sm:p-4">
+                <div className="mb-3 flex items-center justify-between gap-3"><h4 className="text-xs font-semibold text-slate-700">Question {questionIndex + 1}</h4><button type="button" onClick={() => updateQuizItems(quizItems.filter((_, index) => index !== questionIndex))} aria-label={`Remove question ${questionIndex + 1}`} className="grid h-8 w-8 place-items-center rounded-md text-rose-600 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div>
+                <label className="block text-xs font-medium text-slate-600">Question prompt<textarea value={question.question} onChange={(event) => updateQuizItems(quizItems.map((item, index) => index === questionIndex ? { ...item, question: event.target.value } : item))} rows={2} className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-400" /></label>
+                <fieldset className="mt-3 space-y-2"><legend className="mb-2 text-xs font-medium text-slate-600">Answer options <span className="font-normal text-slate-500">(choose the correct one)</span></legend>
+                  {question.options.map((option, optionIndex) => <label key={optionIndex} className={`flex min-h-10 items-center gap-2 rounded-md border px-2.5 ${question.correct.includes(optionIndex) ? "border-indigo-200 bg-indigo-50/70" : "border-slate-200 bg-white"}`}><input type="radio" name={`${block.id}-correct-${questionIndex}`} checked={question.correct.includes(optionIndex)} onChange={() => updateQuizItems(quizItems.map((item, index) => index === questionIndex ? { ...item, correct: [optionIndex] } : item))} className="accent-[#373dbb]" aria-label={`Mark option ${optionIndex + 1} correct`} /><span className="w-5 shrink-0 text-[11px] font-semibold text-slate-500">{String.fromCharCode(65 + optionIndex)}</span><input value={option} onChange={(event) => updateQuizItems(quizItems.map((item, index) => index === questionIndex ? { ...item, options: item.options.map((value, choiceIndex) => choiceIndex === optionIndex ? event.target.value : value) } : item))} placeholder={`Option ${optionIndex + 1}`} className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-slate-400" /></label>)}
+                </fieldset>
+              </article>
+            ))}
+          </section>
+        </div>
       )}
     </div>
   );
@@ -2926,18 +3279,7 @@ function AccessSimpleTable({
 function RenderedLessonPreview({ article, blocks }: { article: ArticleDraft; blocks: LessonBlock[] }) {
   return (
     <div className="space-y-6 text-slate-800">
-      <header className="border-b border-slate-200 pb-5">
-        <p className="text-xs font-black uppercase tracking-[0.16em] text-indigo-600">{article.group}</p>
-        {article.content && <p className="mt-3 text-base leading-7 text-slate-600">{article.content}</p>}
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
-          {lines(article.authors).map((author) => (
-            <span key={author} className="rounded-full bg-slate-100 px-3 py-1">
-              {author}
-            </span>
-          ))}
-        </div>
-      </header>
-
+      <p className="border-b border-slate-200 pb-3 text-[10px] font-bold uppercase tracking-wide text-[#373dbb]">{article.group} · Learner preview</p>
       {blocks.map((block) => (
         <RenderedBlock key={block.id} block={block} />
       ))}
@@ -2947,14 +3289,12 @@ function RenderedLessonPreview({ article, blocks }: { article: ArticleDraft; blo
 
 function RenderedBlock({ block }: { block: LessonBlock }) {
   if (block.type === "heading") {
-    const level = block.level ?? "2";
-    const className = level === "1" ? "text-3xl" : level === "3" ? "text-xl" : "text-2xl";
-    const alignClass = block.align === "center" ? "text-center" : block.align === "right" ? "text-right" : "text-left";
-    return <h2 className={`${className} ${alignClass} font-black tracking-tight text-slate-950`}>{block.text || "Heading"}</h2>;
+    const level = Math.min(6, Math.max(1, Number(block.level) || 2)) as 1 | 2 | 3 | 4 | 5 | 6;
+    return <Heading level={level} align={block.align}>{block.text || "Heading"}</Heading>;
   }
 
   if (block.type === "paragraph") {
-    return <p className="text-base leading-8 text-slate-700">{block.text || "Paragraph content"}</p>;
+    return <Para>{block.text || "Paragraph content"}</Para>;
   }
 
   if (block.type === "quote") {
@@ -2966,49 +3306,18 @@ function RenderedBlock({ block }: { block: LessonBlock }) {
   }
 
   if (block.type === "note" || block.type === "tip") {
-    const isTip = block.type === "tip";
-    return (
-      <div className={`rounded-xl border px-5 py-4 ${isTip ? "border-emerald-200 bg-emerald-50" : "border-sky-200 bg-sky-50"}`}>
-        <p className={`text-xs font-black uppercase tracking-wide ${isTip ? "text-emerald-700" : "text-sky-700"}`}>
-          {isTip ? "Tip" : "Note"}
-        </p>
-        <p className="mt-2 text-sm font-semibold leading-6 text-slate-700">{block.text || `${isTip ? "Tip" : "Note"} content`}</p>
-      </div>
-    );
+    return block.type === "tip"
+      ? <Tip>{block.text || "Tip content"}</Tip>
+      : <Note>{block.text || "Note content"}</Note>;
   }
 
   if (block.type === "code") {
-    return (
-      <pre className="overflow-auto rounded-xl bg-slate-950 p-4 text-sm leading-6 text-slate-100">
-        <code>{block.code || "// Code example"}</code>
-      </pre>
-    );
+    return <CodeBlock code={block.code || "// Code example"} />;
   }
 
   if (block.type === "table") {
     const rows = parseTableRows(block.rows);
-    return (
-      <div className="overflow-hidden rounded-xl border border-slate-200">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-slate-950 text-white">
-            <tr>
-              <th className="px-4 py-3 font-black">No</th>
-              <th className="px-4 py-3 font-black">Term</th>
-              <th className="px-4 py-3 font-black">Description</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {rows.map((row, index) => (
-              <tr key={`${row.operator}-${index}`} className="bg-white">
-                <td className="px-4 py-3 font-bold text-slate-500">{index + 1}</td>
-                <td className="px-4 py-3 font-black text-slate-900">{row.operator}</td>
-                <td className="px-4 py-3 leading-6 text-slate-600">{row.description}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <MDXTable rows={rows.map((row, index) => ({ srNo: index + 1, operator: row.operator, description: row.description }))} />;
   }
 
   if (block.type === "image") {
@@ -3026,18 +3335,17 @@ function RenderedBlock({ block }: { block: LessonBlock }) {
   }
 
   if (block.type === "quiz") {
-    return (
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5">
-        <p className="text-xs font-black uppercase tracking-wide text-indigo-700">{block.difficulty ?? "Easy"} Quiz</p>
-        <h3 className="mt-2 text-xl font-black text-slate-950">{block.title || "Quiz Check"}</h3>
-        <p className="mt-2 text-sm leading-6 text-slate-700">{block.text || "Quiz description"}</p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-indigo-800">
-          <span className="rounded-full bg-white px-3 py-1">{block.questions ?? "10"} questions</span>
-          <span className="rounded-full bg-white px-3 py-1">{block.duration ?? "8-12 min"}</span>
-          <span className="rounded-full bg-white px-3 py-1">{block.passScore ?? "70"}% pass</span>
-        </div>
-      </div>
-    );
+    return <QuizCard quiz={{
+      title: block.title || "Lesson Check",
+      difficulty: block.difficulty ?? "Easy",
+      duration: block.duration || "8-12 min",
+      passScore: Number(block.passScore) || 70,
+      questions: block.quizItems?.length ?? (Number(block.questions) || 10),
+      description: block.text || "",
+      topics: lines(block.topics),
+      learning: lines(block.learning),
+      audience: block.audience || "Students",
+    }} questionItemsData={block.quizItems === undefined ? undefined : encodeURIComponent(JSON.stringify(block.quizItems))} assessmentId={block.id} />;
   }
 
   return <hr className="border-slate-200" />;

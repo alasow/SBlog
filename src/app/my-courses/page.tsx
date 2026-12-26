@@ -4,26 +4,20 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   BookOpen,
-  BookOpenCheck,
   CheckCircle2,
+  ClipboardList,
   Compass,
-  LibraryBig,
   Search,
 } from "lucide-react";
-import SarmadLogo from "@/components/SarmadLogo";
+import StudentWorkspaceShell from "@/components/StudentWorkspaceShell";
 import { auth } from "@/lib/auth-helper";
-import { getEnrolledCourses, type CourseAccessRow } from "@/lib/course-access";
+import { getCourseCatalog, type CourseAccessRow } from "@/lib/course-access";
+import StudentCourseCatalogGrid from "@/components/StudentCourseCatalogGrid";
 import categories from "@/data/categories.json";
 import { courseMeta } from "@/data/courseMeta";
 
-const navigation = [
-  { label: "Overview", href: "/dashboard/student", icon: Compass },
-  { label: "My courses", href: "/my-courses", icon: BookOpen, active: true },
-  { label: "Course catalog", href: "/courses", icon: LibraryBig },
-  { label: "Lessons", href: "/lessons", icon: BookOpenCheck },
-];
-
 type CourseFilter = "all" | "enrolled" | "purchased" | "plan";
+type CoursesView = "enrolled" | "catalog";
 
 const filters: { id: CourseFilter; label: string }[] = [
   { id: "all", label: "All courses" },
@@ -35,7 +29,7 @@ const filters: { id: CourseFilter; label: string }[] = [
 export default async function MyCoursesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ filter?: string; view?: string }>;
 }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -44,10 +38,12 @@ export default async function MyCoursesPage({
   }
   if (!session.user.profileComplete) redirect("/complete-profile");
 
-  const [allCourses, params] = await Promise.all([
-    getEnrolledCourses(session),
+  const [catalogCourses, params] = await Promise.all([
+    getCourseCatalog(session),
     searchParams,
   ]);
+  const allCourses = catalogCourses.filter((course) => course.enrolled || course.purchased || course.plan_unlocked);
+  const activeView: CoursesView = params.view === "catalog" ? "catalog" : "enrolled";
   const activeFilter: CourseFilter = filters.some((item) => item.id === params.filter)
     ? (params.filter as CourseFilter)
     : "all";
@@ -58,12 +54,6 @@ export default async function MyCoursesPage({
     return true;
   });
   const displayName = session.user.fullname?.trim() || session.user.email;
-  const initials = displayName
-    .split(/[\s@]/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
   const counts = {
     all: allCourses.length,
     enrolled: allCourses.filter((course) => course.enrolled).length,
@@ -72,60 +62,27 @@ export default async function MyCoursesPage({
   };
 
   return (
-    <main className="min-h-[calc(100vh-56px)] bg-[#f5f7fc] text-[#0f172a]">
-      <div className="mx-auto min-h-[calc(100vh-56px)] max-w-[1600px] overflow-hidden bg-white lg:m-5 lg:grid lg:grid-cols-[255px_minmax(0,1fr)] lg:rounded-xl lg:border lg:border-[#e1e7f0]">
-        <aside className="hidden border-r border-[#e1e7f0] bg-white lg:flex lg:flex-col">
-          <div className="px-7 py-6"><SarmadLogo variant="light" /></div>
-          <p className="px-7 pb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8491a7]">Student workspace</p>
-          <nav aria-label="Student navigation" className="grid gap-1 px-3">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link key={item.label} href={item.href} aria-current={item.active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${item.active ? "bg-[#eef0ff] font-semibold text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb] hover:text-[#373dbb]"}`}>
-                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />{item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="mt-auto border-t border-[#e7ebf2] px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#eef0ff] text-sm font-semibold text-[#373dbb]">{initials}</span>
-              <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#162033]">{displayName}</span><span className="text-xs text-[#718096]">Student</span></span>
-            </div>
-          </div>
-        </aside>
-
+    <StudentWorkspaceShell displayName={displayName} active="My courses">
         <div className="min-w-0">
-          <header className="flex min-h-[68px] items-center justify-between gap-4 border-b border-[#e1e7f0] bg-white px-5 sm:px-8">
-            <div className="flex min-w-0 items-center gap-2 text-sm text-[#65748b]">
-              <span className="lg:hidden"><SarmadLogo variant="light" small /></span>
-              <span className="hidden sm:inline">My learning</span><span className="hidden sm:inline text-[#a8b2c2]">/</span><span className="truncate">My courses</span>
-            </div>
-            <div className="flex shrink-0 items-center gap-3">
-              <Link href="/courses" className="inline-flex min-h-9 items-center gap-2 rounded-md bg-[#373dbb] px-3.5 text-xs font-semibold text-white transition hover:bg-[#2e34a4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#373dbb] focus-visible:ring-offset-2 sm:px-4 sm:text-sm">
-                <Compass className="h-4 w-4" aria-hidden="true" /><span>Explore courses</span>
-              </Link>
-              <span className="hidden h-9 w-9 place-items-center rounded-full bg-[#eef0ff] text-xs font-semibold text-[#373dbb] sm:grid" aria-label={`Signed in as ${displayName}`}>{initials}</span>
-            </div>
-          </header>
-
-          <nav aria-label="Student navigation" className="flex gap-1 overflow-x-auto border-b border-[#e7ebf2] bg-white px-4 py-2 lg:hidden">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              return <Link key={item.href} href={item.href} aria-current={item.active ? "page" : undefined} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 text-xs font-medium ${item.active ? "bg-[#eef0ff] text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb]"}`}><Icon className="h-4 w-4" aria-hidden="true" />{item.label}</Link>;
-            })}
-          </nav>
-
           <div className="px-5 py-7 sm:px-8 sm:py-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-medium text-[#373dbb]">Your learning library</p>
                 <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[#101a2e] sm:text-[30px]">My courses</h1>
-                <p className="mt-1.5 text-sm text-[#65748b]">Your enrolled and unlocked courses, ready when you are.</p>
+                <p className="mt-1.5 text-sm text-[#65748b]">Your learning library and the courses available to you.</p>
               </div>
-              <p className="text-sm text-[#65748b]"><span className="font-semibold text-[#172033]">{allCourses.length}</span> {allCourses.length === 1 ? "course" : "courses"} in your library</p>
+              <div className="flex items-center gap-4">
+                <p className="text-sm text-[#65748b]"><span className="font-semibold text-[#172033]">{activeView === "catalog" ? catalogCourses.length : allCourses.length}</span> {activeView === "catalog" ? "courses in catalog" : "courses in your library"}</p>
+                <Link href="/dashboard/student/assignments" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-[#cfd6ea] bg-white px-3 text-xs font-semibold text-[#373dbb] transition hover:border-[#aab2ef] hover:bg-[#f5f6ff]"><ClipboardList className="h-4 w-4" aria-hidden="true" />Coursework</Link>
+              </div>
             </div>
 
+            <nav aria-label="Course views" className="mb-5 flex border-b border-[#e1e7f0]">
+              <Link href="/my-courses" aria-current={activeView === "enrolled" ? "page" : undefined} className={`-mb-px inline-flex min-h-10 items-center border-b-2 px-4 text-sm font-semibold transition ${activeView === "enrolled" ? "border-[#373dbb] text-[#373dbb]" : "border-transparent text-[#65748b] hover:text-[#373dbb]"}`}>Enrolled Courses <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] ${activeView === "enrolled" ? "bg-[#eef0ff] text-[#373dbb]" : "bg-[#f0f3f8] text-[#65748b]"}`}>{allCourses.length}</span></Link>
+              <Link href="/my-courses?view=catalog" aria-current={activeView === "catalog" ? "page" : undefined} className={`-mb-px inline-flex min-h-10 items-center border-b-2 px-4 text-sm font-semibold transition ${activeView === "catalog" ? "border-[#373dbb] text-[#373dbb]" : "border-transparent text-[#65748b] hover:text-[#373dbb]"}`}>Course Catalog <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] ${activeView === "catalog" ? "bg-[#eef0ff] text-[#373dbb]" : "bg-[#f0f3f8] text-[#65748b]"}`}>{catalogCourses.length}</span></Link>
+            </nav>
+
+            {activeView === "catalog" ? <StudentCourseCatalogGrid courses={catalogCourses} viewerRole="student" /> :
             <section aria-label="Course access filters">
               <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
                 {filters.map((filter) => (
@@ -151,14 +108,13 @@ export default async function MyCoursesPage({
                   <span className="mx-auto grid h-12 w-12 place-items-center rounded-lg bg-[#eef0ff] text-[#373dbb]"><BookOpen className="h-6 w-6" aria-hidden="true" /></span>
                   <h2 className="mt-4 text-base font-semibold text-[#172033]">Your course library is ready</h2>
                   <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#65748b]">Enroll in a course, purchase access, or choose a plan. Your available courses will appear here automatically.</p>
-                  <Link href="/courses" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-[#373dbb] px-4 text-sm font-semibold text-white hover:bg-[#2e34a4]"><Compass className="h-4 w-4" aria-hidden="true" />Browse course catalog</Link>
+                  <Link href="/my-courses?view=catalog" className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-md bg-[#373dbb] px-4 text-sm font-semibold text-white hover:bg-[#2e34a4]"><Compass className="h-4 w-4" aria-hidden="true" />Browse course catalog</Link>
                 </div>
               )}
-            </section>
+            </section>}
           </div>
         </div>
-      </div>
-    </main>
+    </StudentWorkspaceShell>
   );
 }
 

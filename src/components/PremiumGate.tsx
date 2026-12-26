@@ -1,8 +1,8 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-import React, { useState } from "react";
-import PricingModal from "@/components/PricingModal";
+import React from "react";
+import Link from "next/link";
+import { useLessonAccess } from "@/components/LessonAccessContext";
 
 type Props = {
   previewCount?: number;
@@ -13,12 +13,7 @@ export default function PremiumGate({
   previewCount = 3,
   children,
 }: Props) {
-  const { data: session } = useSession();
-  const [open, setOpen] = useState(false);
-
-  const hasAccess = session?.user.permissions?.includes(
-    "lesson.view.paid"
-  );
+  const hasAccess = useLessonAccess();
 
   const items = React.Children.toArray(children);
 
@@ -40,16 +35,15 @@ export default function PremiumGate({
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white" />
 
         <div className="absolute inset-x-0 bottom-6 flex justify-center">
-          <button
-            onClick={() => setOpen(true)}
+          <Link
+            href="/pricing"
             className="bg-blue-600 text-white px-6 py-2 rounded-md font-semibold shadow"
           >
             🔓 Unlock Premium Content
-          </button>
+          </Link>
         </div>
       </div>
 
-      <PricingModal open={open} onClose={() => setOpen(false)} />
     </div>
   );
 }

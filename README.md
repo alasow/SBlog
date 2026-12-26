@@ -34,3 +34,21 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## VPS Deployment
+
+Deploy the committed `sarmad/initial-publish` branch from Windows PowerShell:
+
+```powershell
+.\sarmaddeploy.ps1
+```
+
+The script lists pending files, blocks secrets/database exports, asks for the exact confirmation `DEPLOY`, then stages and commits changes (if any), runs `npm ci` and a local production build, pushes the branch, and uploads a tracked-source archive. It defaults to the 2:00-4:00 a.m. East Africa Time window. `-AllowOutsideWindow` is an explicit override.
+
+The server helper checks disk and memory headroom, validates Sarmad database health, writes and verifies a PostgreSQL backup, retains the current web image for rollback, builds without stopping the running app, then updates only `sarmad-web` and checks internal and public HTTPS. It does not run database migrations or restart IRMS.
+
+After a verified successful deployment, it prunes only unused Docker build cache older than 72 hours. This cache is shared with other projects; pruning can slow later builds but does not remove running containers or database data. Sarmad web logs are rotated at 10 MB with three files retained.
+
+Deployment backups are stored in `/opt/backups/sarmad/deploy-*`. A backup contains a verified database dump and the previous web image tag. Only completed, successful deployment backups older than 72 hours are eligible for automatic deletion, and the newest successful backup is always kept. Failed or incomplete backups, `neon-initial.dump`, and other files in the backup directory are not automatically removed.
+
+`.env.local`, `.env.sarmad`, database dumps, and SQL exports must remain untracked and are blocked from the deployment archive.

@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Repeat a task",
+    "narration": "Imagine a tutor checking five lab submissions. Printing the same instruction five times works, but it is easy to miss one. A loop repeats a task for each item.",
+    "code": "students = [\"Amina\", \"Omar\", \"Hodan\"]",
+    "steps": ["Amina", "Omar", "Hodan"],
+    "caption": "Start with a collection of names."
+  },
+  {
+    "title": "Read the for loop",
+    "narration": "A for loop takes one name at a time from students. The variable name holds the current item. The indented line runs once for each name.",
+    "code": "for name in students:\n    print(name)",
+    "steps": ["Amina", "Omar", "Hodan"],
+    "caption": "One item enters the loop on each pass."
+  },
+  {
+    "title": "Watch the output grow",
+    "narration": "On the first pass, Python prints Amina. On the second, it prints Omar. On the third, it prints Hodan. The loop stops when there are no names left.",
+    "code": "for name in students:\n    print(name)",
+    "steps": ["Amina", "Omar", "Hodan"],
+    "caption": "The output keeps each name on its own line."
+  },
+  {
+    "title": "Predict range",
+    "narration": "Now consider range three. It starts at zero and stops before three. The output is zero, one, two. Pause here and predict what range five would produce.",
+    "code": "for number in range(3):\n    print(number)",
+    "steps": ["0", "1", "2"],
+    "caption": "Range excludes the stopping value."
+  },
+  {
+    "title": "Try it yourself",
+    "narration": "Use a for loop when you want to visit each item in a collection. Indent the repeated code. Try changing the names or the range in the practice editor below.",
+    "code": "for name in students:\n    print(\"Hello,\", name)",
+    "steps": ["Hello, Amina", "Hello, Omar", "Hello, Hodan"],
+    "caption": "Change the data and run the loop again."
+  }
+]

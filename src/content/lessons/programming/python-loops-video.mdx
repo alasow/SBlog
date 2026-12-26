@@ -1,0 +1,71 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { CodeBlock } from "@/components/CodeBlock";
+import PythonPractice from "@/components/PythonPractice";
+import PredictionCheckpoint from "@/components/PredictionCheckpoint";
+import QuizCard from "@/components/QuizCard";
+
+<Heading level={1}>Python Loops: From Repetition to Automation</Heading>
+
+<Para>
+Watch a visual trace of a Python for loop, then change the code yourself. By the
+end, you should be able to trace a loop over a list and explain where range stops.
+</Para>
+
+<figure className="my-5 overflow-hidden rounded-lg border border-[#dce4f1] bg-white">
+  <video controls preload="metadata" className="aspect-video w-full bg-[#101c39]" aria-label="Python loops narrated visual lesson">
+    <source src="/lesson-media/python-loops.webm" type="video/webm" />
+    <track kind="captions" src="/lesson-media/python-loops.vtt" srcLang="en" label="English" default />
+    Your browser does not support video playback.
+  </video>
+  <figcaption className="px-4 py-2 text-xs text-[#53627a]">Sarmad Academy · Animated sample with synthetic narration and English captions</figcaption>
+</figure>
+
+<details className="my-4 rounded-md border border-[#dce4f1] bg-[#f8faff] p-3">
+  <summary className="cursor-pointer font-semibold text-[#373dbb]">Video transcript and chapter guide</summary>
+  <div className="mt-3 space-y-3 text-sm leading-6">
+    <p><strong>Repeat a task.</strong> Imagine a tutor checking five lab submissions. Printing the same instruction five times works, but it is easy to miss one. A loop repeats a task for each item.</p>
+    <p><strong>Read the for loop.</strong> A for loop takes one name at a time from students. The variable name holds the current item. The indented line runs once for each name.</p>
+    <p><strong>Watch the output grow.</strong> On the first pass, Python prints Amina. On the second, it prints Omar. On the third, it prints Hodan. The loop stops when there are no names left.</p>
+    <p><strong>Predict range.</strong> Now consider range three. It starts at zero and stops before three. The output is zero, one, two. Pause here and predict what range five would produce.</p>
+    <p><strong>Try it yourself.</strong> Use a for loop when you want to visit each item in a collection. Indent the repeated code. Try changing the names or the range in the practice editor below.</p>
+  </div>
+</details>
+
+<Heading level={2}>Read the example</Heading>
+
+<CodeBlock code={`students = ["Amina", "Omar", "Hodan"]
+for name in students:
+    print(name)`} />
+
+<Note>
+The loop visits each name in order. The colon introduces the loop body, and the
+indentation tells Python which statement to repeat. range(3) produces 0, 1, 2.
+</Note>
+
+<Heading level={2}>Predict the output</Heading>
+
+<PredictionCheckpoint
+  code={`for number in range(5):
+    print(number)`}
+  question="What is the last number printed?"
+  options={["3", "4", "5"]}
+  correctIndex={1}
+  explanation="range(5) starts at zero and stops before five, so four is the last number."
+/>
+
+<Heading level={2}>Practice the loop</Heading>
+
+<PythonPractice
+  title="Try it · Loop trace"
+  initialCode={`students = ["Amina", "Omar", "Hodan"]
+for name in students:
+    print("Hello,", name)`}
+/>
+
+<QuizCard
+  quiz={{ title: "Python loops check", difficulty: "Easy", duration: "3 min", passScore: 70, questions: 2, description: "Check loop behavior.", topics: ["Loops", "Range"], learning: ["Trace a loop"], audience: "Python beginners" }}
+  assessmentId="python-loops-video-check"
+  questionItemsData="%5B%7B%22question%22%3A%22How%20many%20times%20does%20a%20loop%20over%20three%20names%20run%3F%22%2C%22options%22%3A%5B%222%22%2C%223%22%2C%224%22%5D%2C%22correct%22%3A%5B1%5D%7D%2C%7B%22question%22%3A%22What%20is%20the%20last%20value%20in%20range%283%29%3F%22%2C%22options%22%3A%5B%221%22%2C%222%22%2C%223%22%5D%2C%22correct%22%3A%5B1%5D%7D%5D"
+/>

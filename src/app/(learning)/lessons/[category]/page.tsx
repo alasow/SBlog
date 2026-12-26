@@ -1,5 +1,6 @@
 import lessons from "@/data/lessons.json";
 import { redirect, notFound } from "next/navigation";
+import categories from "@/data/categories.json";
 
 type Lesson = (typeof lessons)[number];
 
@@ -37,5 +38,7 @@ export default async function CategoryPage({
     notFound();
   }
 
+  const course = categories.find((item) => item.id === category || item.slug === category);
+  if (course) redirect(`/courses/${course.slug}`);
   redirect(`/lessons/${category}/${orderedLessons[0].slug}`);
 }

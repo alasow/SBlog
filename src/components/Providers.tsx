@@ -5,7 +5,7 @@ import SessionWatcher from "./SessionWatcher";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <SessionProvider refetchInterval={5}>
+    <SessionProvider refetchInterval={300}>
       <SessionWatcher />
       {children}
     </SessionProvider>

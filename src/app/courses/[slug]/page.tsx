@@ -18,6 +18,7 @@ import { getCourseCatalog } from "@/lib/course-access";
 import categories from "@/data/categories.json";
 import lessons from "@/data/lessons.json";
 import { courseMeta } from "@/data/courseMeta";
+import { lessonMdxMap } from "@/lib/lessonMdxMap";
 
 function normalizeCourseKey(value = "") {
   return value.toLowerCase().replace(/[_\s]+/g, "-").replace(/[^a-z0-9-]/g, "");
@@ -63,6 +64,7 @@ export default async function CourseDetailPage({
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
   const image = getCourseImage(course);
   const canStart = course.enrolled || course.purchased || course.plan_unlocked;
+  const firstPublicLesson = !course.is_paid && courseLessons.find((lesson) => lessonMdxMap[`${categoryId}/${lesson.slug}`]);
 
   if (session?.user?.role === "student") {
     if (!session.user.profileComplete) redirect("/complete-profile");
@@ -115,14 +117,16 @@ export default async function CourseDetailPage({
                 <span className="text-lg font-semibold text-[#172033]">{course.is_paid ? `$${(course.price / 100).toFixed(2)}` : "Free"}</span>
                 <span className="h-5 w-px bg-[#dce3ee]" aria-hidden="true" />
                 <div className="w-full max-w-[220px]">
-                  <CourseDetailActions
+                  {!session && firstPublicLesson ? (
+                    <Link href={`/open-courses/${course.slug}/${encodeURIComponent(firstPublicLesson.slug)}`} className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#373dbb] px-4 text-sm font-semibold text-white hover:bg-[#2e34a4]">Start reading <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                  ) : <CourseDetailActions
                     courseId={course.id}
                     title={course.title}
                     price={course.price}
                     isPaid={course.is_paid}
                     canEnroll={course.can_enroll || canStart}
                     signedIn={Boolean(session)}
-                  />
+                  />}
                 </div>
               </div>
             </div>
@@ -148,7 +152,7 @@ export default async function CourseDetailPage({
                       <ol className="space-y-0.5 px-3 pb-3 sm:px-5">
                         {group.items.map((lesson) => (
                           <li key={lesson.id}>
-                            <Link href={`/lessons/${categoryId}/${lesson.slug}`} className="flex min-h-10 items-center gap-3 rounded px-2.5 text-sm text-[#53627a] transition hover:bg-[#f5f6ff] hover:text-[#373dbb]">
+                            <Link href={!session && !course.is_paid && lessonMdxMap[`${categoryId}/${lesson.slug}`] ? `/open-courses/${course.slug}/${encodeURIComponent(lesson.slug)}` : `/lessons/${categoryId}/${lesson.slug}`} className="flex min-h-10 items-center gap-3 rounded px-2.5 text-sm text-[#53627a] transition hover:bg-[#f5f6ff] hover:text-[#373dbb]">
                               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#607b9f]" aria-hidden="true" />
                               <span className="min-w-0 flex-1 truncate">{lesson.title}</span>
                               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#9aa7b8]" aria-hidden="true" />

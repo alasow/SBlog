@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 270" role="img" aria-labelledby="title desc">
+  <title id="title">Library loan decision flow</title>
+  <desc id="desc">Check whether days left is positive, zero, or negative to choose a reminder.</desc>
+  <rect width="800" height="270" rx="18" fill="#f5f7ff"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <rect x="280" y="20" width="240" height="56" rx="12" fill="#373dbb"/>
+    <text x="400" y="55" font-size="20" fill="#fff">Read days_left</text>
+    <g fill="none" stroke="#7886ad" stroke-width="2.5">
+      <path d="M400 76 V112 H136 V155"/>
+      <path d="M400 76 V155"/>
+      <path d="M400 112 H664 V155"/>
+    </g>
+    <g font-size="17" fill="#33445e">
+      <text x="136" y="143">days_left &gt; 0</text>
+      <text x="400" y="143">days_left == 0</text>
+      <text x="664" y="143">days_left &lt; 0</text>
+    </g>
+    <rect x="20" y="160" width="232" height="82" rx="12" fill="#dcecff"/>
+    <rect x="284" y="160" width="232" height="82" rx="12" fill="#fff0d3"/>
+    <rect x="548" y="160" width="232" height="82" rx="12" fill="#ffe5dc"/>
+    <g font-size="21" font-weight="600" fill="#172033">
+      <text x="136" y="194">if</text><text x="400" y="194">elif</text><text x="664" y="194">else</text>
+    </g>
+    <g font-size="17" fill="#33445e">
+      <text x="136" y="222">Due in N days</text><text x="400" y="222">Due today</text><text x="664" y="222">Overdue</text>
+    </g>
+  </g>
+</svg>

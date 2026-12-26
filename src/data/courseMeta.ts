@@ -27,4 +27,9 @@ export const courseMeta: Record<
     subtitle: "Course Articles",
     logo: "/CourseSideBarlogos/python-introduction.svg",
   },
+  "data-analysis": {
+    title: "Data Analysis",
+    subtitle: "University Skills Pilot",
+    logo: "/CourseSideBarlogos/data-analysis.svg",
+  },
 };

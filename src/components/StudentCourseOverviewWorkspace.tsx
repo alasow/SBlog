@@ -6,29 +6,19 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BarChart3,
-  BookOpen,
   BookOpenCheck,
   CheckCircle2,
-  ChevronRight,
   Circle,
   CircleCheck,
-  Compass,
-  LibraryBig,
   ListChecks,
 } from "lucide-react";
 import CourseDetailActions from "@/components/CourseDetailActions";
-import SarmadLogo from "@/components/SarmadLogo";
+import StudentWorkspaceShell from "@/components/StudentWorkspaceShell";
 import type { CourseAccessRow } from "@/lib/course-access";
 import type lessonsData from "@/data/lessons.json";
+import { learningProgressUpdatedEvent, readLearningProgress, syncLocalLearningProgress } from "@/lib/learning-progress";
 
 type CourseLesson = (typeof lessonsData)[number];
-
-const navigation = [
-  { label: "Overview", href: "/dashboard/student", icon: Compass },
-  { label: "My courses", href: "/my-courses", icon: BookOpen },
-  { label: "Course catalog", href: "/courses", icon: LibraryBig },
-  { label: "Lessons", href: "/lessons", icon: BookOpenCheck },
-];
 
 export default function StudentCourseOverviewWorkspace({
   course,
@@ -52,20 +42,21 @@ export default function StudentCourseOverviewWorkspace({
   const [readLessons, setReadLessons] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<"curriculum" | "overview">("curriculum");
   useEffect(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(`sarmad-read-lessons:${userId}:${categoryId}`) ?? "[]");
-      setReadLessons(Array.isArray(saved) ? saved.filter((slug): slug is string => typeof slug === "string") : []);
-    } catch {
-      setReadLessons([]);
-    }
+    const sync = () => setReadLessons(readLearningProgress()
+      .filter((record) => record.kind === "lesson-completed" && record.learnerId === userId && record.courseId === categoryId)
+      .map((record) => record.lessonSlug));
+    sync();
+    void syncLocalLearningProgress(userId).then((records) => setReadLessons(records
+      .filter((record) => record.kind === "lesson-completed" && record.courseId === categoryId)
+      .map((record) => record.lessonSlug))).catch(() => undefined);
+    window.addEventListener(learningProgressUpdatedEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(learningProgressUpdatedEvent, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, [categoryId, userId]);
 
-  const initials = displayName
-    .split(/[\s@]/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
   const groupedLessons = lessons.reduce<{ name: string; items: CourseLesson[] }[]>(
     (groups, lesson) => {
       const name = lesson.group || "Lessons";
@@ -76,53 +67,14 @@ export default function StudentCourseOverviewWorkspace({
     },
     [],
   );
-  const courseHref = `/lessons/${categoryId || course.slug}`;
+  const courseHref = `/courses/${course.slug}`;
   const completedCount = lessons.filter((lesson) => readLessons.includes(lesson.slug)).length;
   const nextLesson = lessons.find((lesson) => !readLessons.includes(lesson.slug)) ?? lessons[0];
   const continueHref = nextLesson ? `/lessons/${categoryId}/${nextLesson.slug}` : courseHref;
 
   return (
-    <main className="min-h-screen bg-[#f5f7fc] text-[#0f172a] lg:min-h-[calc(100vh-56px)]">
-      <div className="mx-auto min-h-screen max-w-[1600px] overflow-hidden bg-white lg:m-5 lg:grid lg:min-h-[calc(100vh-96px)] lg:grid-cols-[255px_minmax(0,1fr)] lg:rounded-xl lg:border lg:border-[#e1e7f0]">
-        <aside className="hidden border-r border-[#e1e7f0] bg-white lg:flex lg:flex-col">
-          <div className="px-7 py-6"><SarmadLogo variant="light" /></div>
-          <p className="px-7 pb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8491a7]">Student workspace</p>
-          <nav aria-label="Student navigation" className="grid gap-1 px-3">
-            {navigation.map(({ label, href, icon: Icon }) => (
-              <Link key={label} href={href} aria-current={label === "My courses" ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${label === "My courses" ? "bg-[#eef0ff] font-semibold text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb] hover:text-[#373dbb]"}`}>
-                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />{label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-auto border-t border-[#e7ebf2] px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#eef0ff] text-sm font-semibold text-[#373dbb]">{initials}</span>
-              <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#162033]">{displayName}</span><span className="text-xs text-[#718096]">Student</span></span>
-            </div>
-          </div>
-        </aside>
-
+    <StudentWorkspaceShell displayName={displayName} active="My courses" detail={course.title}>
         <div className="min-w-0">
-          <header className="flex min-h-[68px] items-center justify-between gap-3 border-b border-[#e1e7f0] bg-white px-4 sm:px-7">
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-[#65748b]">
-              <span className="lg:hidden"><SarmadLogo variant="light" small /></span>
-              <Link href="/my-courses" className="hidden shrink-0 hover:text-[#373dbb] sm:inline">My courses</Link>
-              <ChevronRight className="hidden h-4 w-4 shrink-0 text-[#a8b2c2] sm:block" aria-hidden="true" />
-              <span className="truncate font-medium text-[#172033]">{course.title}</span>
-            </nav>
-            <Link href="/courses" className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md border border-[#d5dced] px-3 text-xs font-semibold text-[#465570] hover:border-[#aab2ef] hover:text-[#373dbb] sm:text-sm">
-              <LibraryBig className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Course catalog</span><span className="sm:hidden">Catalog</span>
-            </Link>
-          </header>
-
-          <nav aria-label="Student navigation" className="flex gap-1 overflow-x-auto border-b border-[#e7ebf2] bg-white px-3 py-2 lg:hidden">
-            {navigation.map(({ label, href, icon: Icon }) => (
-              <Link key={label} href={href} aria-current={label === "My courses" ? "page" : undefined} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs font-medium ${label === "My courses" ? "bg-[#eef0ff] text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb]"}`}>
-                <Icon className="h-4 w-4" aria-hidden="true" />{label}
-              </Link>
-            ))}
-          </nav>
-
           <div className="min-w-0 bg-[#f7f9fd]">
             <section className="relative isolate min-h-[260px] overflow-hidden bg-[#10263a] px-5 py-7 text-white sm:px-8 lg:min-h-[270px] lg:px-10">
               <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(55,61,187,.32),transparent_48%)]" />
@@ -236,7 +188,6 @@ export default function StudentCourseOverviewWorkspace({
             </div>
           </div>
         </div>
-      </div>
-    </main>
+    </StudentWorkspaceShell>
   );
 }

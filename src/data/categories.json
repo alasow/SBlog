@@ -38,5 +38,13 @@
     "description": "Course description.",
     "course_category": "Databases",
     "subject": "Mysql"
+  },
+  {
+    "id": "data-analysis",
+    "name": "Data Analysis",
+    "slug": "data-analysis",
+    "description": "Use data to answer questions and communicate evidence clearly.",
+    "course_category": "Technology",
+    "subject": "Data Analysis"
   }
 ]

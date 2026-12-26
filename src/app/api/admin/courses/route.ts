@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/auth";
+import { pool } from "@/lib/db";
 
 type CoursePayload = {
   id: string;
@@ -120,6 +121,14 @@ export async function POST(request: Request) {
     await fs.mkdir(resolveCourseFolder(course.folder), { recursive: true });
     const category = await upsertCategory(course);
     await upsertCourseMeta(course);
+    // Keep the commercial catalog in sync without overwriting an existing price.
+    await pool.query(`WITH existing_course AS (
+        SELECT id FROM courses WHERE slug = $1 OR regexp_replace(lower(title), '[^a-z0-9]', '', 'g') = regexp_replace(lower($2), '[^a-z0-9]', '', 'g')
+        ORDER BY (slug = $1) DESC LIMIT 1
+      ), updated AS (UPDATE courses SET title = $2, description = $3 WHERE id IN (SELECT id FROM existing_course) RETURNING id)
+      INSERT INTO courses (slug, title, description, price, is_paid)
+      SELECT $1, $2, $3, 0, true WHERE NOT EXISTS (SELECT 1 FROM updated)
+      ON CONFLICT (slug) DO NOTHING`, [course.slug, course.name, course.description]);
 
     return NextResponse.json({
       ok: true,

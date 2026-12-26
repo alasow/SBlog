@@ -41,6 +41,7 @@ export default function MarketingLayout({
 
           {/* Desktop Menu */}
           <div className="hidden h-10 items-center gap-6 md:flex">
+            <Link href="/open-courses" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium text-white/90 hover:text-white">Free courses</Link>
             <Link href="/pricing" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white/90 hover:text-white">Pricing</Link>
             <Link href="/about" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white/90 hover:text-white">About</Link>
             <Link href="/login" className="inline-flex h-10 items-center whitespace-nowrap text-[13px] font-medium leading-none text-white hover:text-white">
@@ -77,6 +78,7 @@ export default function MarketingLayout({
 {open && (
   <div id="marketing-mobile-menu" className="relative z-10 border-t border-white/15 bg-[#eef0ff] shadow-md md:hidden">
     <div className="flex flex-col px-6 py-4 space-y-4">
+      <Link href="/open-courses" onClick={() => setOpen(false)} className="font-medium text-slate-800 hover:text-[#373dbb]">Free courses</Link>
       <Link
         href="/pricing"
         onClick={() => setOpen(false)}

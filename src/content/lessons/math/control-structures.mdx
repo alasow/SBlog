@@ -3,7 +3,6 @@ import Para from "@/components/Para";
 import { Note } from "@/components/Note";
 import { Tip } from "@/components/Tip";
 import { CodeBlock } from "@/components/CodeBlock";
-import MDXTable from "@/components/MDXTable";
 import QuizCard from "@/components/QuizCard";
 
 <Heading level={1}>Control Structures in Math Thinking</Heading>
@@ -26,6 +25,18 @@ A piecewise rule is a mathematical control structure because each condition
 chooses a different result.
 </Note>
 
-<Tip>
-First check the condition. Then use only the rule that matches.
-</Tip>
+<Tip>First check the condition. Then use only the rule that matches.</Tip>
+
+<QuizCard
+  quiz={{
+    title: "Decision Rules in Math",
+    difficulty: "Medium",
+    duration: "10-15 min",
+    passScore: 70,
+    questions: 10,
+    description: "Practice using conditions, piecewise rules, and mathematical decisions.",
+    topics: ["Conditions", "Piecewise rules", "Absolute value"],
+    learning: ["Choose rules by condition", "Understand piecewise thinking", "Connect math to programming logic"],
+    audience: "Students learning structured problem solving"
+  }}
+/>

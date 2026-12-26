@@ -2,6 +2,7 @@ import Link from "next/link";
 import SarmadLogo from "@/components/SarmadLogo";
 
 const footerLinks = [
+  { href: "/insights", label: "Insights" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },

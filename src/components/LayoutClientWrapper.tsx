@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { logoutBrowserSession } from "@/lib/browser-logout";
@@ -29,12 +29,15 @@ export default function LayoutClientWrapper({
   const { data: session, status } = useSession();
   const signedIn = status === "authenticated";
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const segments = pathname.split("/").filter(Boolean);
 
   const isLessonsRoute = segments[0] === "lessons";
   const isLessonsHome = pathname === "/lessons";
-  const isStudentLessonsWorkspace = isLessonsRoute && (session?.user?.role ?? initialRole) === "student";
+  const lessonViewerRole = session?.user?.role ?? initialRole;
+  const isStudentLessonsWorkspace = isLessonsRoute && (lessonViewerRole === "student" || lessonViewerRole === "teacher");
   const isStudentLessonReader = isStudentLessonsWorkspace && !isLessonsHome;
+  const teacherModalPreview = isStudentLessonReader && searchParams.get("teacherPreview") === "modal";
 
   const currentCategory = isLessonsRoute ? segments[1] ?? null : null;
   const currentLesson = isLessonsRoute ? segments[2] ?? null : null;
@@ -109,6 +112,7 @@ export default function LayoutClientWrapper({
             <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold">
               <Link href="/library">Library</Link>
               <Link href="/courses">Courses</Link>
+              <Link href="/insights">Insights</Link>
               {signedIn ? (
                 <button
                   onClick={() => logoutBrowserSession("/login")}
@@ -159,6 +163,7 @@ export default function LayoutClientWrapper({
 
               <Link href="/library" onClick={() => setMobileMenuOpen(false)}>Library</Link>
               <Link href="/courses" onClick={() => setMobileMenuOpen(false)}>Courses</Link>
+              <Link href="/insights" onClick={() => setMobileMenuOpen(false)}>Insights</Link>
               <Link href="/certifications" onClick={() => setMobileMenuOpen(false)}>Certifications</Link>
 
               {signedIn ? (
@@ -214,7 +219,7 @@ export default function LayoutClientWrapper({
 
       {/* ───────── Page Content ───────── */}
       {isStudentLessonsWorkspace ? (isLessonsHome ? children : (
-        <StudentLessonWorkspaceShell category={currentCategory ?? ""} lesson={currentLesson ?? ""}>
+        <StudentLessonWorkspaceShell category={currentCategory ?? ""} lesson={currentLesson ?? ""} previewMode={lessonViewerRole === "teacher"} modalPreview={teacherModalPreview}>
           {children}
         </StudentLessonWorkspaceShell>
       )) : isLessonsRoute && !isLessonsHome ? (

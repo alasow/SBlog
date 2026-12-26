@@ -7,19 +7,33 @@ import { auth } from "@/lib/auth-helper";
 import lessons from "@/data/lessons.json";
 import { lessonMdxMap } from "@/lib/lessonMdxMap";
 
-export default async function LessonsHomePage() {
+export default async function LessonsHomePage({ searchParams }: { searchParams?: Promise<{ course?: string | string[] }> }) {
   const session = await auth();
+  const query = await searchParams;
+  const initialCourseId = Array.isArray(query?.course) ? query.course[0] ?? "" : query?.course ?? "";
+  const availableLessons = lessons.filter((lesson) =>
+    Boolean(lessonMdxMap[`${lesson.category_id}/${lesson.slug}`])
+  );
+
   if (session?.user.role === "student") {
     if (!session.user.profileComplete) redirect("/complete-profile");
-
-    const availableLessons = lessons.filter((lesson) =>
-      Boolean(lessonMdxMap[`${lesson.category_id}/${lesson.slug}`])
-    );
 
     return (
       <StudentLessonLibraryWorkspace
         lessons={availableLessons}
         displayName={session.user.fullname?.trim() || session.user.email}
+        initialCourseId={initialCourseId}
+      />
+    );
+  }
+
+  if (session?.user.role === "teacher") {
+    return (
+      <StudentLessonLibraryWorkspace
+        lessons={availableLessons}
+        displayName={session.user.fullname?.trim() || session.user.email}
+        previewMode
+        initialCourseId={initialCourseId}
       />
     );
   }

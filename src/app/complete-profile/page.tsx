@@ -69,7 +69,7 @@ export default function CompleteProfilePage() {
 
       await update();
       const role = activeSession.user.role;
-      router.replace(role === "admin" ? "/dashboard/admin" : role === "teacher" ? "/dashboard/teacher" : "/dashboard/student");
+      router.replace(role === "admin" ? "/dashboard/admin" : role === "teacher" ? "/dashboard/teacher" : role === "blogger" ? "/dashboard/blogger" : "/dashboard/student");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to complete profile.");
     } finally {

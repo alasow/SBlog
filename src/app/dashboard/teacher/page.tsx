@@ -1,26 +1,22 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Calculator,
   BookOpen,
   BookOpenCheck,
-  Compass,
+  Cloud,
+  Code2,
+  Database,
   FilePlus2,
   Layers3,
   LibraryBig,
   PlayCircle,
 } from "lucide-react";
-import SarmadLogo from "@/components/SarmadLogo";
-import WorkspaceLogoutButton from "@/components/WorkspaceLogoutButton";
+import TeacherDashboardShell from "@/components/TeacherDashboardShell";
+import TeacherWorkspaceChrome from "@/components/TeacherWorkspaceChrome";
 import categories from "@/data/categories.json";
 import lessons from "@/data/lessons.json";
 import { requirePermission } from "@/lib/requirePermission";
-
-const navigation = [
-  { label: "Overview", href: "/dashboard/teacher", icon: Compass, active: true },
-  { label: "Lesson builder", href: "/dashboard/teacher/lesson-builder", icon: FilePlus2 },
-  { label: "Course catalog", href: "/courses", icon: LibraryBig },
-  { label: "Learner preview", href: "/lessons", icon: PlayCircle },
-];
 
 export default async function TeacherDashboard() {
   const session = await requirePermission("dashboard.teacher");
@@ -41,55 +37,15 @@ export default async function TeacherDashboard() {
 
   return (
     <main className="min-h-[calc(100vh-56px)] bg-[#f5f7fc] text-[#0f172a]">
-      <div className="mx-auto min-h-[calc(100vh-56px)] max-w-[1600px] overflow-hidden bg-white lg:m-5 lg:grid lg:grid-cols-[255px_minmax(0,1fr)] lg:rounded-xl lg:border lg:border-[#e1e7f0]">
-        <aside className="hidden border-r border-[#e1e7f0] bg-white lg:flex lg:flex-col">
-          <div className="px-7 py-6"><SarmadLogo variant="light" /></div>
-          <p className="px-7 pb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8491a7]">Teacher workspace</p>
-          <nav aria-label="Teacher navigation" className="grid gap-1 px-3">
-            {navigation.map(({ label, href, icon: Icon, active }) => (
-              <Link key={label} href={href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors ${active ? "bg-[#eef0ff] font-semibold text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb] hover:text-[#373dbb]"}`}>
-                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />{label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-auto border-t border-[#e7ebf2] px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#eef0ff] text-sm font-semibold text-[#373dbb]">{initials}</span>
-              <span className="min-w-0"><span className="block truncate text-sm font-semibold text-[#162033]">{displayName}</span><span className="block text-xs text-[#718096]">Teacher</span><WorkspaceLogoutButton compact /></span>
-            </div>
-          </div>
-        </aside>
-
-        <div className="min-w-0">
-          <header className="flex min-h-[68px] items-center justify-between gap-3 border-b border-[#e1e7f0] bg-white px-4 sm:px-7">
-            <div className="flex min-w-0 items-center gap-2 text-sm text-[#65748b]">
-              <span className="lg:hidden"><SarmadLogo variant="light" small /></span>
-              <span className="hidden sm:inline">Teaching</span><span className="hidden text-[#a8b2c2] sm:inline">/</span><span className="truncate font-medium text-[#172033]">Overview</span>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link href="/dashboard/teacher/lesson-builder" className="inline-flex min-h-9 items-center gap-2 rounded-md bg-[#373dbb] px-3 text-xs font-semibold text-white transition hover:bg-[#2e34a4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#373dbb] focus-visible:ring-offset-2 sm:px-4 sm:text-sm">
-                <FilePlus2 className="h-4 w-4" aria-hidden="true" /><span>Create lesson</span>
-              </Link>
-              <WorkspaceLogoutButton />
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#eef0ff] text-xs font-semibold text-[#373dbb]" aria-label={`Signed in as ${displayName}`}>{initials}</span>
-            </div>
-          </header>
-
-          <nav aria-label="Teacher navigation" className="flex gap-1 overflow-x-auto border-b border-[#e7ebf2] bg-white px-3 py-2 lg:hidden">
-            {navigation.map(({ label, href, icon: Icon, active }) => (
-              <Link key={label} href={href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-md px-2.5 text-xs font-medium ${active ? "bg-[#eef0ff] text-[#373dbb]" : "text-[#53627a] hover:bg-[#f6f7fb]"}`}>
-                <Icon className="h-4 w-4" aria-hidden="true" />{label}
-              </Link>
-            ))}
-          </nav>
-
+      <TeacherWorkspaceChrome displayName={displayName} current="Overview" />
+      <TeacherDashboardShell displayName={displayName} initials={initials}>
           <div className="px-5 py-6 sm:px-8 sm:py-8">
-            <section className="relative mb-6 overflow-hidden rounded-lg bg-[#f5f6ff] px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7 sm:py-6">
+            <section className="relative mb-5 overflow-hidden rounded-lg bg-[#f5f6ff] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-5">
               <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[#f2b84b]" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#373dbb]">Your teaching workspace</p>
-                <h1 className="mt-1 text-[26px] font-semibold leading-tight text-[#101a2e] sm:text-[30px]">Welcome back, {givenName}</h1>
-                <p className="mt-1.5 max-w-xl text-sm leading-6 text-[#65748b]">Build clear lessons, organize subject content, and preview what learners see.</p>
+                <h1 className="mt-1 text-[24px] font-semibold leading-tight text-[#101a2e] sm:text-[28px]">Welcome back, {givenName}</h1>
+                <p className="mt-1 max-w-xl text-sm leading-5 text-[#65748b]">Build clear lessons, organize subject content, and preview what learners see.</p>
               </div>
               <div className="mt-4 flex shrink-0 flex-wrap gap-2 sm:mt-0">
                 <Link href="/dashboard/teacher/lesson-builder" className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#373dbb] px-3.5 text-sm font-semibold text-white transition hover:bg-[#2e34a4]"><FilePlus2 className="h-4 w-4" aria-hidden="true" />Create content</Link>
@@ -98,9 +54,9 @@ export default async function TeacherDashboard() {
             </section>
 
             <section aria-label="Teaching content summary" className="mb-7 grid gap-3 sm:grid-cols-3">
-              <Stat icon={LibraryBig} label="Subjects" value={categories.length} detail="In the course library" />
-              <Stat icon={BookOpenCheck} label="Lesson articles" value={lessons.length} detail="Available to learners" />
-              <Stat icon={Layers3} label="Learning groups" value={groupCount} detail="Organized by topic" />
+              <Stat icon={LibraryBig} label="Subjects" value={categories.length} detail="In the course library" tone={{ card: "border-indigo-200/80 bg-indigo-50/55", icon: "bg-indigo-100/80 text-indigo-700" }} />
+              <Stat icon={BookOpenCheck} label="Lesson articles" value={lessons.length} detail="Available to learners" tone={{ card: "border-teal-200/80 bg-teal-50/55", icon: "bg-teal-100/80 text-teal-700" }} />
+              <Stat icon={Layers3} label="Learning groups" value={groupCount} detail="Organized by topic" tone={{ card: "border-blue-200/80 bg-blue-50/55", icon: "bg-blue-100/80 text-blue-700" }} />
             </section>
 
             <section aria-labelledby="subjects-title">
@@ -111,40 +67,68 @@ export default async function TeacherDashboard() {
                 </div>
                 <Link href="/dashboard/teacher/lesson-builder" className="inline-flex items-center gap-1 text-sm font-medium text-[#373dbb] hover:underline">Open lesson builder<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {subjectLessons.map((subject) => (
-                  <article key={subject.id} className="flex min-h-[150px] flex-col rounded-lg border border-[#dfe5ef] bg-white p-4 transition-colors hover:border-[#b9c1ec]">
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#eef0ff] text-[#373dbb]"><BookOpen className="h-5 w-5" aria-hidden="true" /></span>
-                      <span className="rounded-full bg-[#f5f6fa] px-2.5 py-1 text-[11px] font-medium text-[#65748b]">{subject.course_category}</span>
-                    </div>
-                    <h3 className="mt-3 text-sm font-semibold text-[#172033]">{subject.displayName}</h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#718096]">{subject.description}</p>
-                    <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-                      <span className="text-xs text-[#65748b]">{subject.lessonCount} {subject.lessonCount === 1 ? "lesson" : "lessons"}</span>
-                      {subject.lessonCount ? (
-                        <Link href={`/lessons/${subject.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#373dbb] hover:underline">Preview<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
-                      ) : (
-                        <Link href="/dashboard/teacher/lesson-builder" className="inline-flex items-center gap-1 text-xs font-semibold text-[#373dbb] hover:underline">Add lessons<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
-                      )}
-                    </div>
-                  </article>
-                ))}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {subjectLessons.map((subject) => {
+                  const SubjectIcon = getSubjectIcon(subject.displayName);
+                  const subjectTone = getSubjectTone(subject.displayName);
+                  return (
+                    <article key={subject.id} className="flex min-h-[190px] flex-col overflow-hidden rounded-lg border border-[#dbe3ef] bg-white shadow-sm transition-shadow hover:shadow-md">
+                      <div className={`flex min-h-[68px] items-center justify-between gap-3 border-b px-4 py-3 ${subjectTone.header}`}>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white shadow-sm ${subjectTone.icon}`}>
+                            <SubjectIcon className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <h3 className="min-w-0 truncate text-sm font-semibold text-[#172033]">{subject.displayName}</h3>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-white/80 bg-white/75 px-2.5 py-1 text-[10px] font-medium text-[#53627a]">{subject.course_category}</span>
+                      </div>
+                      <div className="flex flex-1 flex-col p-4">
+                        <p className="line-clamp-2 text-xs leading-5 text-[#718096]">{subject.description}</p>
+                        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#edf0f5] pt-3">
+                          <span className="text-xs text-[#65748b]">{subject.lessonCount} {subject.lessonCount === 1 ? "lesson" : "lessons"}</span>
+                          {subject.lessonCount ? (
+                            <Link href={`/lessons/${subject.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#373dbb] hover:underline">Preview<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                          ) : (
+                            <Link href="/dashboard/teacher/lesson-builder" className="inline-flex items-center gap-1 text-xs font-semibold text-[#373dbb] hover:underline">Add lessons<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           </div>
-        </div>
-      </div>
+      </TeacherDashboardShell>
     </main>
   );
 }
 
-function Stat({ icon: Icon, label, value, detail }: { icon: typeof BookOpen; label: string; value: number; detail: string }) {
+function Stat({ icon: Icon, label, value, detail, tone }: { icon: typeof BookOpen; label: string; value: number; detail: string; tone: { card: string; icon: string } }) {
   return (
-    <article className="rounded-lg border border-[#dfe5ef] bg-white px-4 py-4">
-      <div className="flex items-center justify-between gap-2 text-xs text-[#65748b]"><span>{label}</span><Icon className="h-[18px] w-[18px] text-[#71819b]" aria-hidden="true" /></div>
-      <p className="mt-2 text-[26px] font-semibold leading-none text-[#111c32]">{value}</p>
-      <p className="mt-2 text-xs text-[#718096]">{detail}</p>
+    <article className={`flex min-h-[92px] items-center gap-3 rounded-lg border px-4 py-3 shadow-sm ${tone.card}`}>
+      <span className="flex h-full shrink-0 items-center border-r border-slate-300/70 pr-3"><span className={`grid h-10 w-10 place-items-center rounded-md ${tone.icon}`}><Icon className="h-5 w-5" aria-hidden="true" /></span></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium text-[#65748b]">{label}</p>
+        <p className="mt-1 text-2xl font-bold leading-none text-[#111c32]">{value.toLocaleString()}</p>
+        <p className="mt-2 border-t border-slate-300/60 pt-2 text-[11px] text-[#718096]">{detail}</p>
+      </div>
     </article>
   );
+}
+
+function getSubjectIcon(name: string) {
+  if (/database|data|sql|rdbms/i.test(name)) return Database;
+  if (/cloud/i.test(name)) return Cloud;
+  if (/program|python|technology|software/i.test(name)) return Code2;
+  if (/math/i.test(name)) return Calculator;
+  return BookOpen;
+}
+
+function getSubjectTone(name: string) {
+  if (/database|data|sql|rdbms/i.test(name)) return { header: "border-teal-100 bg-teal-50/70", icon: "text-teal-700" };
+  if (/cloud/i.test(name)) return { header: "border-sky-100 bg-sky-50/70", icon: "text-sky-700" };
+  if (/program|python|technology|software/i.test(name)) return { header: "border-indigo-100 bg-indigo-50/70", icon: "text-indigo-700" };
+  if (/math/i.test(name)) return { header: "border-amber-100 bg-amber-50/70", icon: "text-amber-700" };
+  return { header: "border-blue-100 bg-blue-50/70", icon: "text-blue-700" };
 }

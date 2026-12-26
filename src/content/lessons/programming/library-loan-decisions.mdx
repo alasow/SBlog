@@ -1,0 +1,107 @@
+import Heading from "@/components/heading";
+import Para from "@/components/Para";
+import { Note } from "@/components/Note";
+import { Tip } from "@/components/Tip";
+import { CodeBlock } from "@/components/CodeBlock";
+import PythonPractice from "@/components/PythonPractice";
+import PredictionCheckpoint from "@/components/PredictionCheckpoint";
+import QuizCard from "@/components/QuizCard";
+import Image from "next/image";
+
+<Heading level={1}>The Library Loan: Making Decisions</Heading>
+
+<Para>
+Hodan helps at the university library. Every morning she checks which borrowed
+books need a reminder. Instead of checking each loan by hand, she writes a Python
+program that chooses a message based on the days remaining.
+</Para>
+
+<div className="my-5 rounded-lg border border-[#dce4f1] bg-[#f5f7ff] p-4">
+  <p className="text-xs font-semibold text-[#373dbb]">Learning goals</p>
+  <ul className="mt-2 list-disc pl-5 text-sm leading-6">
+    <li>Use if, elif and else to choose one outcome.</li>
+    <li>Trace comparisons at the boundary of zero days.</li>
+    <li>Test a decision using several input values.</li>
+  </ul>
+</div>
+
+<Heading level={2}>1. Map the decision</Heading>
+
+<Para>
+If days remain, show a due-in message. If zero days remain, the book is due
+today. A negative value means the loan is overdue. These are three distinct paths.
+</Para>
+
+<figure className="my-4">
+  <Image src="/lesson-media/library-loan-flow.svg" alt="Three paths for a library loan: positive days use if, zero uses elif, and negative days use else." width={800} height={270} className="h-auto w-full" />
+  <figcaption className="mt-1 text-xs text-[#53627a]">Hodan's reminder decision.</figcaption>
+</figure>
+
+<Heading level={2}>2. Translate the story into code</Heading>
+
+<CodeBlock code={`days_left = 2
+
+if days_left > 0:
+    print("Due in", days_left, "days")
+elif days_left == 0:
+    print("Due today")
+else:
+    print("Overdue")`} />
+
+<Para>
+Python checks conditions from top to bottom. When one is true, it runs that
+indented branch and skips the remaining branches. The else branch has no condition.
+</Para>
+
+<Note>
+Use == to compare values. A single = assigns a value to a name. Indentation
+identifies the statements belonging to each branch.
+</Note>
+
+<Heading level={2}>3. Predict Hodan's result</Heading>
+
+<PredictionCheckpoint
+  code={`days_left = 0
+if days_left > 0:
+    print("Due soon")
+elif days_left == 0:
+    print("Due today")
+else:
+    print("Overdue")`}
+  question="Which message will be printed?"
+  options={["Due soon", "Due today", "Overdue"]}
+  correctIndex={1}
+  explanation="Zero is not greater than zero, but it equals zero, so the elif branch runs."
+/>
+
+<Heading level={2}>4. Test three cases</Heading>
+
+<PythonPractice
+  title="Try it · Library loan checker"
+  initialCode={`days_left = -2
+
+if days_left > 0:
+    print("Due in", days_left, "days")
+elif days_left == 0:
+    print("Due today")
+else:
+    print("Overdue")`}
+/>
+
+<Tip>
+Run the code with 3, 0 and -2. Testing the boundary at zero helps catch mistakes
+that a positive value alone would miss.
+</Tip>
+
+<Heading level={2}>5. Extend the story</Heading>
+
+<Para>
+Add a branch for loans due tomorrow. Put it before the broader positive-days
+condition, or that condition will catch tomorrow first. Explain your branch order.
+</Para>
+
+<QuizCard
+  quiz={{ title: "Library decisions check", difficulty: "Easy", duration: "3 min", passScore: 70, questions: 2, description: "Check conditional branches.", topics: ["Conditionals"], learning: ["Trace a branch"], audience: "Python beginners" }}
+  assessmentId="python-library-loan-check"
+  questionItemsData="%5B%7B%22question%22%3A%22Which%20branch%20runs%20when%20days_left%20is%20negative%3F%22%2C%22options%22%3A%5B%22if%22%2C%22elif%22%2C%22else%22%5D%2C%22correct%22%3A%5B2%5D%7D%2C%7B%22question%22%3A%22Which%20operator%20compares%20values%20for%20equality%3F%22%2C%22options%22%3A%5B%22%3D%22%2C%22%3D%3D%22%2C%22%3E%22%5D%2C%22correct%22%3A%5B1%5D%7D%5D"
+/>

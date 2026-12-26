@@ -13,9 +13,15 @@ export type QuizQuestion = {
 export default function Quiz1({
   questions,
   onExit,
+  passScore = 70,
+  mode = "practice",
+  onComplete,
 }: {
   questions: QuizQuestion[];
   onExit: () => void;
+  passScore?: number;
+  mode?: "practice" | "assessment";
+  onComplete?: (result: { score: number; passed: boolean; correctAnswers: number; questionCount: number; passScore: number }) => void;
 }) {
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<number[][]>(
@@ -29,13 +35,15 @@ export default function Quiz1({
     Array(questions.length).fill(0)
   );
   const [showSummary, setShowSummary] = useState(false);
+  const [finalAnswers, setFinalAnswers] = useState<number[][] | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
 
   // 🌸 Falling flowers state
   const [showFlowers, setShowFlowers] = useState(false);
 
   useEffect(() => {
-    if (showSummary || timeLeft === 0) return;
+    if (showSummary || submitted || timeLeft === 0) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
       setTimeSpent((prev) => {
@@ -45,7 +53,7 @@ export default function Quiz1({
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [current, showSummary, timeLeft]);
+  }, [current, showSummary, submitted, timeLeft]);
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60).toString().padStart(2, "0");
@@ -58,6 +66,7 @@ export default function Quiz1({
     .startsWith("select all");
 
   const handleSelect = (idx: number) => {
+    if (submitted) return;
     if (isMulti) {
       setSelected((prev) =>
         prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
@@ -68,6 +77,29 @@ export default function Quiz1({
   };
 
   const handleNext = () => {
+    if (mode === "assessment" && submitted) {
+      if (current === questions.length - 1) {
+        setFinalAnswers(answers);
+        const correctAnswers = questions.reduce((count, question, index) => {
+          const answer = answers[index] ?? [];
+          return count + (answer.length === question.correct.length && answer.every((option) => question.correct.includes(option)) ? 1 : 0);
+        }, 0);
+        const score = Math.round((correctAnswers / questions.length) * 100);
+        const minimumScore = Math.min(100, Math.max(0, passScore));
+        onComplete?.({ score, passed: score >= minimumScore, correctAnswers, questionCount: questions.length, passScore: minimumScore });
+        setShowSummary(true);
+        setShowFlowers(true);
+        setTimeout(() => setShowFlowers(false), 4000);
+      } else {
+        setSelected(answers[current + 1] || []);
+        setCurrent((prev) => prev + 1);
+        setSubmitted(false);
+        setIsCorrect(null);
+        setWrongSelections([]);
+      }
+      return;
+    }
+
     const correct = questions[current].correct;
     const chosen = [...selected];
     const isAnswerCorrect =
@@ -75,6 +107,16 @@ export default function Quiz1({
       chosen.every((a) => correct.includes(a));
 
     setIsCorrect(isAnswerCorrect);
+
+    if (mode === "assessment") {
+      const newAnswers = [...answers];
+      newAnswers[current] = chosen;
+      setAnswers(newAnswers);
+      setSubmitted(true);
+      setWrongSelections(isAnswerCorrect ? [] : chosen);
+      if (!isAnswerCorrect) setShakeTrigger((prev) => prev + 1);
+      return;
+    }
 
     if (!isAnswerCorrect) {
       setWrongSelections(chosen);
@@ -89,6 +131,14 @@ export default function Quiz1({
     setAnswers(newAnswers);
 
     if (current === questions.length - 1) {
+      setFinalAnswers(newAnswers);
+      const correctAnswers = questions.reduce((count, question, index) => {
+        const answer = newAnswers[index] ?? [];
+        return count + (answer.length === question.correct.length && answer.every((option) => question.correct.includes(option)) ? 1 : 0);
+      }, 0);
+      const score = Math.round((correctAnswers / questions.length) * 100);
+      const minimumScore = Math.min(100, Math.max(0, passScore));
+      onComplete?.({ score, passed: score >= minimumScore, correctAnswers, questionCount: questions.length, passScore: minimumScore });
       setShowSummary(true);
       setShowFlowers(true); // trigger flowers
       setTimeout(() => setShowFlowers(false), 4000); // duration of effect
@@ -111,6 +161,8 @@ export default function Quiz1({
     setTimeLeft(600);
     setTimeSpent(Array(questions.length).fill(0));
     setShowSummary(false);
+    setFinalAnswers(null);
+    setSubmitted(false);
     setIsCorrect(null);
   };
 
@@ -118,17 +170,15 @@ export default function Quiz1({
 
   if (showSummary) {
     const total = questions.length;
-    const correctCount = questions.reduce((acc, q, idx) => {
-      const ans = answers[idx];
-      const isCorrect =
-        ans.length === q.correct.length &&
-        ans.every((a) => q.correct.includes(a));
-      return acc + (isCorrect ? 1 : 0);
+    const completedAnswers = finalAnswers ?? answers;
+    const passingScore = Math.min(100, Math.max(0, passScore));
+    const completedCorrectCount = questions.reduce((acc, question, index) => {
+      const answer = completedAnswers[index] ?? [];
+      const correct = answer.length === question.correct.length && answer.every((option) => question.correct.includes(option));
+      return acc + (correct ? 1 : 0);
     }, 0);
-
-    const percent = Math.round((correctCount / total) * 100);
-    const passingScore = 70;
-    const passed = percent >= passingScore;
+    const completedPercent = Math.round((completedCorrectCount / total) * 100);
+    const passed = completedPercent >= passingScore;
     const totalTimeSpent = timeSpent.reduce((a, b) => a + b, 0);
     const flowerEmojis = ["🌸", "🌼", "🌺", "🌻", "💐"];
 
@@ -177,23 +227,21 @@ export default function Quiz1({
           />
         )}
 
-        <div className="relative z-10 p-6 rounded-2xl shadow-lg bg-white text-center">
+        <div className="relative z-10 rounded-lg border border-[#dbe3ef] bg-white p-6 text-center">
           <button
             onClick={onExit}
-            className="absolute top-4 left-4 text-gray-600 hover:text-gray-900"
+            className="mb-4 inline-flex text-sm font-medium text-[#53627a] hover:text-[#373dbb]"
           >
             ← Back
           </button>
 
-          <h2 className="text-3xl font-extrabold mb-4 text-pink-600 animate-bounce">
+          <h2 className="mb-3 text-xl font-semibold text-[#172033]">
             {passed
               ? "🎉 Fantastic! You Passed! 🎉"
               : "💪 Keep Going! You Got This!"}
           </h2>
-          <p className="text-4xl font-bold mb-2">{percent}%</p>
-          <p className="mb-4">
-            You scored {correctCount} out of {total} questions
-          </p>
+          <p className="text-4xl font-bold mb-2">{completedPercent}%</p>
+          <p className="mb-4">You scored {completedCorrectCount} out of {total} questions</p>
 
           <div className="flex justify-center gap-6 mb-6">
             <div className="p-4 bg-gray-100 rounded-xl">
@@ -223,7 +271,7 @@ export default function Quiz1({
               onClick={onExit}
               className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700"
             >
-              Back to Card
+              Back to lesson
             </button>
           </div>
         </div>
@@ -233,10 +281,10 @@ export default function Quiz1({
 
   // ---- QUIZ SCREEN ----
   return (
-    <div className="relative max-w-2xl mx-auto p-6 rounded-2xl shadow-lg bg-white">
+    <div className="relative mx-auto max-w-2xl rounded-lg border border-[#dbe3ef] bg-white p-4 sm:p-5">
       <button
         onClick={onExit}
-        className="absolute top-4 left-4 text-gray-600 hover:text-gray-900"
+        className="mb-4 inline-flex text-sm font-medium text-[#53627a] hover:text-[#373dbb]"
       >
         ← Back
       </button>
@@ -279,8 +327,9 @@ export default function Quiz1({
         {questions[current].options.map((opt, idx) => {
           const isWrongSelection = wrongSelections.includes(idx);
           const isSelected = selected.includes(idx);
-          const isCorrectAnswer =
-            isCorrect && isSelected && questions[current].correct.includes(idx);
+          const isCorrectAnswer = mode === "assessment" && submitted
+            ? questions[current].correct.includes(idx)
+            : isCorrect && isSelected && questions[current].correct.includes(idx);
 
           return (
             <motion.label
@@ -308,6 +357,7 @@ export default function Quiz1({
                     handleSelect(idx);
                     setWrongSelections([]);
                   }}
+                  disabled={submitted}
                   className="mr-2"
                   name={`q-${current}`}
                 />
@@ -326,12 +376,18 @@ export default function Quiz1({
         })}
       </div>
 
+      {mode === "assessment" && submitted && (
+        <p role="status" aria-live="polite" className={`mt-4 rounded-md px-3 py-2 text-sm font-medium ${isCorrect ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>
+          {isCorrect ? "Correct. You can continue." : "Not quite. The correct answer is highlighted; continue to the next question."}
+        </p>
+      )}
+
       {/* Navigation Buttons */}
       <div className="flex justify-between mt-6">
         <button
           className="px-4 py-2 rounded-lg bg-gray-300 text-gray-700 disabled:opacity-50"
           onClick={handlePrev}
-          disabled={current === 0}
+          disabled={current === 0 || (mode === "assessment" && submitted)}
         >
           Previous
         </button>
@@ -340,7 +396,7 @@ export default function Quiz1({
           onClick={handleNext}
           disabled={selected.length === 0}
         >
-          {current === questions.length - 1 ? "Finish" : "Next"}
+          {mode === "assessment" ? submitted ? current === questions.length - 1 ? "Finish quiz" : "Next question" : "Check answer" : current === questions.length - 1 ? "Finish" : "Next"}
         </button>
       </div>
     </div>

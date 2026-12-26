@@ -40,6 +40,8 @@ yarn-error.log*
 *.dump.gz
 *.sql
 *.sql.gz
+!scripts/sql/add-blogger-role.sql
+!docs/migrations/20261224_commerce.sql
 *.log
 
 # vercel

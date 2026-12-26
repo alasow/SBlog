@@ -1,8 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import Quiz1, { QuizQuestion } from "./Quiz1";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { Check, Circle, Clock3, HelpCircle, Play, X } from "lucide-react";
+import type { QuizQuestion } from "./Quiz1";
+import categories from "@/data/categories.json";
+import lessons from "@/data/lessons.json";
+import { courseMeta } from "@/data/courseMeta";
+import { fetchServerLearningProgress, learningProgressUpdatedEvent, readLearningProgress, recordQuizAttempt, type LearningProgressRecord } from "@/lib/learning-progress";
+
+const Quiz1 = dynamic(() => import("./Quiz1"), {
+  loading: () => <p role="status" className="p-5 text-sm text-[#65748b]">Opening quiz…</p>,
+});
 
 type QuizInfo = {
   title: string;
@@ -16,180 +27,102 @@ type QuizInfo = {
   audience: string;
 };
 
-export default function QuizCard({ quiz }: { quiz: QuizInfo }) {
-  const [showModal, setShowModal] = useState(false);
-  const [startQuiz, setStartQuiz] = useState(false);
+const legacyQuizQuestions: QuizQuestion[] = [
+  { question: "Which method adds an item to the end of a Python list?", options: ["len()", "append()", "insert()", "remove()"], correct: [1] },
+  { question: "Which keyword defines a Python function?", options: ["def", "func", "function", "lambda"], correct: [0] },
+  { question: "Which Python type represents a whole number?", options: ["int", "float", "str", "list"], correct: [0] },
+];
 
-  if (startQuiz) {
-    return (
-      <Quiz1
-        questions={[
-          {
-            question: "Which methods can be used to modify a list?",
-            options: ["len()", "append()", "insert()", "remove()"],
-            correct: [1],
-          },
-          {
-            question: "Which keyword is used to define a function?",
-            options: ["def", "func", "function", "lambda"],
-            correct: [0],
-          },
-          {
-            question: "Which of these are Python data types?",
-            options: ["int", "float", "string", "list", "integer"],
-            correct: [0],
-          },
-        ]}
-        onExit={() => setStartQuiz(false)}
-      />
-    );
+function parseQuestions(data?: string): QuizQuestion[] {
+  if (data === undefined) return legacyQuizQuestions;
+  try {
+    const decoded: unknown = JSON.parse(decodeURIComponent(data));
+    return Array.isArray(decoded) ? decoded.filter((item): item is QuizQuestion =>
+      Boolean(item && typeof item.question === "string" && Array.isArray(item.options) && item.options.every((option: unknown) => typeof option === "string") && Array.isArray(item.correct) && item.correct.length && item.correct.every((answer: number) => Number.isInteger(answer) && answer >= 0 && answer < item.options.length)),
+    ) : [];
+  } catch { return []; }
+}
+
+export default function QuizCard({ quiz, questionItemsData, assessmentId }: { quiz: QuizInfo; questionItemsData?: string; assessmentId?: string }) {
+  const [view, setView] = useState<"quiz" | null>(null);
+  const [taken, setTaken] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const questions = parseQuestions(questionItemsData);
+  const parts = pathname.split("/").filter(Boolean);
+  const courseId = parts[0] === "lessons" ? parts[1] : parts[0] === "open-courses" ? categories.find((item) => item.slug === parts[1] || item.id.toLowerCase() === parts[1])?.id : undefined;
+  const lessonSlug = courseId ? parts[2] : undefined;
+  const lesson = lessons.find((item) => item.category_id === courseId && item.slug === lessonSlug);
+  const quizId = assessmentId ?? `${courseId ?? pathname}:${lessonSlug ?? ""}:${quiz.title}`;
+  const completionKey = `sarmad:quiz-taken:v1:${session?.user.id ?? "guest"}:${pathname}:${quizId}`;
+  const guestKey = `sarmad:quiz-taken:${pathname}:${quizId}`;
+  const learnerId = session?.user.role === "student" ? session.user.id : null;
+  const isOpen = view !== null;
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (isOpen && !element.open) element.showModal();
+    if (!isOpen && element.open) element.close();
+  }, [isOpen]);
+
+  useEffect(() => {
+    let active = true;
+    const matches = (record: LearningProgressRecord) => record.kind === "quiz-attempt" && record.learnerId === learnerId && record.courseId === courseId && record.lessonSlug === lessonSlug && record.assessmentId === quizId;
+    const sync = () => {
+      let saved = false;
+      try {
+        saved = localStorage.getItem(completionKey) === "true" ||
+          (!session?.user && sessionStorage.getItem(guestKey) === "true");
+      } catch { /* Storage may be unavailable. */ }
+      setTaken(saved || Boolean(learnerId && lesson && readLearningProgress().some(matches)));
+    };
+    sync();
+    if (learnerId && lesson) void fetchServerLearningProgress().then((records) => {
+      if (active && records.some(matches)) setTaken(true);
+    }).catch(() => undefined);
+    window.addEventListener(learningProgressUpdatedEvent, sync);
+    window.addEventListener("storage", sync);
+    return () => { active = false; window.removeEventListener(learningProgressUpdatedEvent, sync); window.removeEventListener("storage", sync); };
+  }, [learnerId, courseId, lessonSlug, quizId, completionKey, guestKey, session?.user, lesson]);
+
+  function complete(result: { score: number; passed: boolean; correctAnswers: number; questionCount: number; passScore: number }) {
+    try { localStorage.setItem(completionKey, "true"); } catch { /* Keep the in-memory status. */ }
+    setTaken(true);
+    if (learnerId && courseId && lessonSlug && lesson) {
+      recordQuizAttempt({
+        learnerId, learnerName: session?.user.fullname?.trim() || session?.user.email || "Student",
+        courseId, courseName: courseMeta[courseId]?.title ?? categories.find((item) => item.id === courseId)?.name.replaceAll("_", " ") ?? courseId,
+        lessonSlug, lessonTitle: lesson.title, assessmentId: quizId, assessmentTitle: quiz.title, ...result,
+      });
+    } else if (!session?.user) {
+      try { sessionStorage.setItem(guestKey, "true"); } catch { /* Storage may be unavailable. */ }
+    }
   }
 
-  return (
-    <>
-      {/* Only the card interface rotates */}
-      <motion.div
-        className="max-w-sm mx-auto rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 border border-gray-100 bg-white"
-        animate={{ rotate: [-3, 3, -3] }} // gentle back-and-forth
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        style={{ transformOrigin: "center" }}
-      >
-        {/* Gradient top border */}
-        <div className="h-1.5 bg-gradient-to-r from-green-500 to-green-500"></div>
+  return <>
+    <section aria-label={quiz.title} className="my-1 flex items-center gap-1 rounded-md border border-[#d9e3f1] bg-[#f8faff] px-1.5">
+      <h3 className="mr-1.5 text-xs font-semibold text-[#373dbb]">QUIZ</h3>
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 text-xs leading-none text-[#53627a] sm:gap-3">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap"><Clock3 className="h-3.5 w-3.5 text-[#287b91]" aria-hidden="true" />{quiz.duration}</span>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap"><HelpCircle className="h-3.5 w-3.5 text-[#b77918]" aria-hidden="true" />{questions.length} questions</span>
+        <span role="status" className={`inline-flex items-center gap-1 whitespace-nowrap font-medium ${taken ? "text-[#267454]" : "text-[#65748b]"}`}>
+          {taken ? <Check className="h-4 w-4" aria-hidden="true" /> : <Circle className="h-4 w-4" aria-hidden="true" />}
+          {taken ? "Taken" : "Not taken"}
+        </span>
+      </div>
+      <button type="button" disabled={!questions.length} onClick={() => setView("quiz")} aria-label={taken ? "Retake quiz" : "Take quiz"} title={taken ? "Retake quiz" : "Take quiz"} className="relative ml-auto grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#373dbb] text-white before:absolute before:-inset-1 hover:bg-[#2e34a4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#373dbb] disabled:opacity-50"><Play className="h-2.5 w-2.5" aria-hidden="true" /></button>
+    </section>
 
-        {/* Content */}
-        <div className="p-5">
-          <h3 className="text-lg font-bold text-gray-900">{quiz.title}</h3>
-
-          <div className="flex flex-wrap gap-2 mt-2">
-            <span className="px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded-full">
-              beginner
-            </span>
-            <span className="px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded-full">
-              introduction
-            </span>
-            <span className="px-2 py-1 text-xs bg-indigo-100 text-indigo-600 rounded-full font-medium">
-              {quiz.difficulty}
-            </span>
-          </div>
-
-          <p className="mt-3 text-gray-600 text-sm line-clamp-3">
-            {quiz.description}
-          </p>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-between items-center px-5 py-3 border-t bg-gray-50 text-sm">
-          <button
-            onClick={() => setShowModal(true)}
-            className="text-indigo-600 font-medium hover:underline"
-          >
-            Preview details
-          </button>
-          <button
-            onClick={() => setStartQuiz(true)}
-            className="flex items-center gap-1 text-indigo-600 font-medium hover:text-indigo-800"
-          >
-            Start Quiz →
-          </button>
-        </div>
-      </motion.div>
-
-      {/* Modal remains static and unaffected */}
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setShowModal(false)}
-          />
-          <div className="relative bg-white max-w-3xl w-full rounded-xl shadow-2xl p-6 z-10">
-            <button
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
-              onClick={() => setShowModal(false)}
-            >
-              ✕
-            </button>
-
-            <h2 className="text-2xl font-bold mb-3 flex items-center gap-2">
-              {quiz.title}
-              <span className="ml-2 text-sm px-2 py-1 bg-indigo-100 text-indigo-600 rounded-full">
-                {quiz.difficulty}
-              </span>
-            </h2>
-
-            <p className="text-gray-600 mb-6">{quiz.description}</p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-              <div className="p-4 bg-gray-50 rounded-lg text-center">
-                <p className="text-sm text-gray-500">Difficulty</p>
-                <p className="font-semibold text-indigo-600">{quiz.difficulty}</p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-lg text-center">
-                <p className="text-sm text-gray-500">Duration</p>
-                <p className="font-semibold">{quiz.duration}</p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-lg text-center">
-                <p className="text-sm text-gray-500">Pass Score</p>
-                <p className="font-semibold">{quiz.passScore}%</p>
-              </div>
-              <div className="p-4 bg-gray-50 rounded-lg text-center">
-                <p className="text-sm text-gray-500">Questions</p>
-                <p className="font-semibold">{quiz.questions}</p>
-              </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-6">
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-semibold mb-2">🎯 Target Audience</h4>
-                <p className="text-sm text-gray-600">{quiz.audience}</p>
-              </div>
-
-              <div className="p-4 bg-gray-50 rounded-lg">
-                <h4 className="font-semibold mb-2">📘 Topics Covered</h4>
-                <div className="flex flex-wrap gap-2">
-                  {quiz.topics.map((t, i) => (
-                    <span
-                      key={i}
-                      className="px-2 py-1 text-xs bg-white border rounded-full"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 bg-gray-50 rounded-lg sm:col-span-2">
-                <h4 className="font-semibold mb-2">✅ What You&apos;ll Learn</h4>
-                <ul className="space-y-1 text-sm">
-                  {quiz.learning.map((l, i) => (
-                    <li key={i} className="flex items-center gap-2">
-                      ✅ {l}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  setShowModal(false);
-                  setStartQuiz(true);
-                }}
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
-              >
-                Start Quiz →
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
+    <dialog ref={dialog} aria-labelledby="quiz-dialog-title" onClose={() => setView(null)} onClick={(event) => { if (event.target === event.currentTarget) setView(null); }} className="fixed inset-0 m-auto max-h-[90dvh] w-[min(640px,calc(100%-2rem))] overflow-y-auto rounded-xl border border-[#d9e3f1] bg-white p-0 text-[#172033] shadow-2xl backdrop:bg-[#101a2e]/50">
+      <div className="flex items-start justify-between gap-3 border-b border-[#e1e7f0] bg-[#f5f7ff] px-5 py-4">
+        <div><p className="text-xs font-semibold uppercase tracking-wide text-[#5264a4]">Quiz practice</p><h2 id="quiz-dialog-title" className="mt-1 text-lg font-semibold">{quiz.title}</h2></div>
+        <button type="button" onClick={() => setView(null)} aria-label="Close quiz dialog" className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-[#53627a] hover:bg-[#e8ecf8]"><X className="h-5 w-5" /></button>
+      </div>
+      <div className="p-4 sm:p-5">
+        {view === "quiz" && <Quiz1 questions={questions} passScore={quiz.passScore} mode={questionItemsData !== undefined || Boolean(learnerId && lesson) ? "assessment" : "practice"} onComplete={complete} onExit={() => setView(null)} />}
+      </div>
+    </dialog>
+  </>;
 }

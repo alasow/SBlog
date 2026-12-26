@@ -18,7 +18,7 @@
     "slug": "functions-and-graphs",
     "category_id": "math",
     "content": "Functions map inputs to outputs and are visualized using graphs.",
-    "order": 5,
+    "order": 6,
     "group": "Advanced"
   },
   {
@@ -27,7 +27,7 @@
     "slug": "addition-example",
     "category_id": "math",
     "content": "Learn addition by joining groups, reading examples, and trying simple practice questions.",
-    "order": 1,
+    "order": 2,
     "group": "Basics",
     "article_category": "Basics",
     "authors": [
@@ -40,7 +40,7 @@
     "slug": "algebra-basics",
     "category_id": "math",
     "content": "Algebra is a branch of mathematics dealing with symbols and the rules for manipulating those symbols.",
-    "order": 2,
+    "order": 1,
     "group": "Basics"
   },
   {
@@ -58,7 +58,7 @@
     "slug": "control-structures",
     "category_id": "math",
     "content": "Control structures like if-else allow conditional execution of code blocks.",
-    "order": 3,
+    "order": 4,
     "group": "Intermediate"
   },
   {
@@ -67,7 +67,7 @@
     "slug": "loops-in-algebra",
     "category_id": "math",
     "content": "Loops help repeat a process multiple times, useful in iterative math problems.",
-    "order": 4,
+    "order": 5,
     "group": "Intermediate"
   },
   {
@@ -76,7 +76,7 @@
     "slug": "solving-equations",
     "category_id": "math",
     "content": "Learn various strategies to solve linear and quadratic equations.",
-    "order": 6,
+    "order": 7,
     "group": "Problem Solving"
   },
   {
@@ -136,5 +136,51 @@
     "content": "Learn how Python stores values with variables and common data types.",
     "order": 3,
     "group": "Python Introduction"
+  },
+  {
+    "id": "PY_ARTCL_4",
+    "title": "Build a Grade Calculator",
+    "slug": "build-a-grade-calculator",
+    "category_id": "Python",
+    "content": "Build, predict, and test a Python grade calculator using variables, arithmetic, and comparisons.",
+    "order": 4,
+    "group": "Python Introduction",
+    "article_category": "Python",
+    "authors": ["Sarmad Academy"]
+  },
+  {
+    "id": "PY_ARTCL_5",
+    "title": "The Library Loan: Making Decisions",
+    "slug": "library-loan-decisions",
+    "category_id": "Python",
+    "content": "Follow a university librarian as you trace and test Python conditional branches.",
+    "order": 5,
+    "group": "Python Introduction",
+    "article_category": "Python",
+    "authors": ["Sarmad Academy"]
+  },
+  {
+    "id": "PY_ARTCL_6",
+    "title": "Python Loops: From Repetition to Automation",
+    "slug": "python-loops-video",
+    "category_id": "Python",
+    "content": "Watch an animated Python loop trace, predict its output and practice with a live editor.",
+    "order": 6,
+    "group": "Python Introduction",
+    "article_category": "Python",
+    "authors": ["Sarmad Academy"]
+  },
+  {
+    "id": "DA_ARTCL_1",
+    "title": "Turn survey data into a useful chart",
+    "slug": "survey-data-to-chart",
+    "category_id": "data-analysis",
+    "content": "Choose a chart, interpret a sample survey, and avoid overclaiming.",
+    "order": 1,
+    "group": "Data Analysis Basics",
+    "article_category": "Data Analysis",
+    "authors": [
+      "Sarmad Academy"
+    ]
   }
 ]

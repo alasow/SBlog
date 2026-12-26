@@ -91,8 +91,30 @@ export default function StudentLessonLibrary({ lessons }: { lessons: LessonLibra
       {groups.length ? (
         <div className="grid gap-3 xl:grid-cols-2">
           {groups.map((group) => (
-            <details key={group.key} open={query.trim() ? true : undefined} className="group overflow-hidden rounded-md border border-[#dfe5ef] bg-white">
-              <summary className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 px-4 py-2.5 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#373dbb] [&::-webkit-details-marker]:hidden">
+            <details
+              key={group.key}
+              open={query.trim() ? true : undefined}
+              className="group overflow-hidden rounded-md border border-[#dfe5ef] bg-white"
+            >
+              <summary
+                onClick={(event) => {
+                  const details = event.currentTarget.parentElement;
+                  if (!(details instanceof HTMLDetailsElement) || details.open) return;
+
+                  requestAnimationFrame(() => {
+                    const rect = details.getBoundingClientRect();
+                    const viewportBottom = window.innerHeight - 24;
+                    const maxVisibleHeight = window.innerHeight - 120;
+
+                    if (rect.height > maxVisibleHeight && rect.top > 100) {
+                      window.scrollBy({ top: rect.top - 100, behavior: "smooth" });
+                    } else if (rect.bottom > viewportBottom) {
+                      window.scrollBy({ top: rect.bottom - viewportBottom, behavior: "smooth" });
+                    }
+                  });
+                }}
+                className="flex min-h-[54px] cursor-pointer list-none items-center gap-3 px-4 py-2.5 marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#373dbb] [&::-webkit-details-marker]:hidden"
+              >
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-[#eef0ff] text-[#373dbb]"><BookOpen className="h-4 w-4" aria-hidden="true" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold text-[#172033]">{group.subject} <span className="font-normal text-[#718096]">· {group.group}</span></span>
